@@ -5,55 +5,59 @@ An independent Minecraft Bedrock companion add-on project for Android.
 ## Target
 - Minecraft Bedrock: 1.21.114.01
 - Add-on format: Behavior Pack + Resource Pack
-- Current prototype: Miku automatically spawns beside each player once per world/player. The add-on now has a first facial rig pass (separate eyes, pupils, eyelids and brows), blink/gaze animations, player/mob gaze goals, expressive facial states (neutral/curious/happy/alert), and cautious behavior around hostile mobs, a dedicated creeper avoidance radius, and a greeting wave while moving with her owner, a small owner-bonded idle motion, a surprised reaction to abrupt gaze shifts, and flower-based attraction. In-game validation is still pending.
+- Miku's movement, following, gaze, mob awareness, and reactions are handled by the game.
+- Dialogue is handled by an offline JavaScript conversation system inside the Behavior Pack. No separate Android app, WebSocket bridge, internet connection, cloud service, or model download is required.
 
 ## Project structure
-- `behavior_pack/` — entity behavior and gameplay logic
+- `behavior_pack/` — entity behavior, gameplay logic, and the in-game dialogue script
+- `behavior_pack/scripts/miku_dialogue.js` — chat listener, Russian intent recognition, response composition, mood, cooldowns, and per-player memory
+- `ai/personality/` — personality specification
+- `ai/dialogues/` — original dialogue seed material
 - `resource_pack/` — model, texture, animation, and client entity files
 
+## Offline conversation system
+
+Address Miku in chat by writing `Мику, сообщение` or `@Мику сообщение`.
+
+The current conversation engine includes:
+1. Russian intent recognition for greetings, identity, feelings, thanks, apologies, jokes, boredom, sadness, anger, fear, plans, exploration, building, mining, weather, night, mobs, food, preferences, and friendship.
+2. Varied original response banks with repetition avoidance.
+3. Per-player conversational state: recent topics, recent replies, mood, conversation count, and a small relationship score.
+4. Persistent memory through player dynamic properties where supported by the game runtime.
+5. Contextual comments for player damage, nearby hostile mob spawns, and notable ore discoveries.
+6. Cooldowns so Miku does not flood the chat.
+
+This is not a neural language model: it recognizes intent and composes/selects contextual responses from original text banks. It cannot understand arbitrary messages as broadly as ChatGPT. The system is designed to work entirely in the game without an external AI.
+
+### Required world setting
+The chat interception hook for the target 1.21.114 line uses the pre-release `@minecraft/server` 2.3.0-beta API. Enable the **Beta APIs** experiment in the test world for the chat dialogue listener. Without that experiment, the script may fail to load or may not receive chat messages.
+
 ## Current prototype
-1. Import and activate **both** the Behavior Pack and Resource Pack in a test world.
-2. When a player enters the world, Miku should appear about 1.5 blocks beside them automatically.
-3. Miku currently appears untamed. Offer her a cookie to tame her.
-4. After taming, she should follow her owner. Holding a cookie also attracts an untamed Miku.
+1. Import and activate both the Behavior Pack and Resource Pack in a test world.
+2. Enable the **Beta APIs** experiment in that world's Experiments settings.
+3. Enter the world and wait for Miku to spawn beside the player.
+4. Open chat and write `Мику, привет!`.
+5. Try questions such as `Мику, как дела?`, `Мику, что будем делать?`, or `Мику, что тебе нравится?`.
 
-The automatic first-spawn check is implemented with a Behavior Pack tick function and a player tag, so it should not repeatedly create Miku every tick. The follow behavior uses Bedrock's built-in owner navigation. Both behaviors still need in-game testing on Minecraft Bedrock 1.21.114.01.
+The automatic spawn, entity AI, script loading, and chat behavior still require in-game validation on Minecraft Bedrock 1.21.114.01. Packaging or JSON validation does not prove that the add-on works in-game.
 
-## Status
+## Development status
 - [x] Behavior Pack manifest
 - [x] Resource Pack manifest
 - [x] Summonable companion entity
 - [x] Automatic first spawn beside each player
-- [x] Basic humanoid geometry and texture
-- [x] Idle and walk animation bindings
-- [x] Cookie taming
-- [x] Follow-owner behavior with teleport recovery
-- [x] Removed the overlapping idle/look animation trigger
-- [ ] Verify pack import and automatic spawn in Minecraft Bedrock 1.21.114.01
-- [ ] Replace placeholder appearance with the finished Miku model/texture
-- [x] First independent eye/pupil/eyelid/brow rig and blink/gaze animation pass (needs in-game visual tuning)
-- [x] Head and pupil gaze tracking with separate movement layers (needs in-game tuning)
-- [x] Context face reaction for fire and low-health states (needs in-game tuning)
-- [x] Contextual neutral, curious, happy and alert expression states (needs in-game visual tuning)
-- [x] Greeting wave while moving with the owner (needs in-game animation tuning)
-- [x] Surprised expression for abrupt target shifts and subtle bonded idle motion (needs in-game tuning)
-- [x] Three rotating animation variants each for idle, curiosity, happiness, greeting, surprise and danger reactions (needs in-game visual tuning)
-- [x] Flower attraction added alongside cookie taming (needs in-game AI testing)
-- [ ] Full expression states and reliable independent eye tracking
-- [x] Target-aware pupil dilation: pupils widen with larger gaze angles (needs in-game visual tuning)
-- [x] Mob awareness: gaze targets the broad `mob` family; hostile monsters and creepers trigger avoidance (needs in-game AI testing)
-- [x] Panic movement after taking damage (needs in-game AI testing)
-- [ ] Stay/return commands and reliable companion modes
-- [ ] Contextual dialogue and reactions (greeting, gifts, danger, weather, sleep, discoveries)
-- [ ] Persistent memory and bounded world tasks
+- [x] Cookie taming and follow-owner behavior
+- [x] Facial rig, gaze, blink, and expression animation prototype
+- [x] Hostile mob awareness and avoidance prototype
+- [x] Offline dialogue engine added
+- [x] In-game chat listener added for addressed messages
+- [x] Contextual event reactions added
+- [ ] Verify script load with Beta APIs enabled on Bedrock 1.21.114.01
+- [ ] Verify chat conversation and persistent memory in-game
+- [ ] Verify all animations and entity behaviors in-game
+- [ ] Expand dialogue intents, event coverage, and memory recall based on testing
 
 ## Development notes
 - Keep the Bedrock implementation independent; use the reference analysis for feature planning, not copied Java code or assets.
 - Do not mark a feature as working until it has been tested in the target Minecraft version.
 - See [REFERENCE_ANALYSIS.md](REFERENCE_ANALYSIS.md) for the inspected feature inventory and implementation plan.
-
-## Local AI companion
-- A 4B-class offline model is the selected target; Android inference and the game bridge are not yet implemented.
-- See [AI integration plan](ai/README.md), [Miku personality dossier](ai/personality/MIKU_PERSONA_RU.md), and [original contextual dialogue seeds](ai/dialogues/seed_dialogues_ru.json).
-
-**Integration note:** The mobile Bedrock client does not expose the Dedicated-Server-only `@minecraft/server-net` API. See [AI integration status](ai/README.md) before assuming an Android local app can directly control the in-game companion.
