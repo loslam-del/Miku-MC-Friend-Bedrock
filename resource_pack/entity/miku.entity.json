@@ -25,7 +25,9 @@
         "curious": "animation.miku.curious",
         "happy": "animation.miku.happy",
         "neutral": "animation.miku.neutral",
-        "greet": "animation.miku.greet"
+        "greet": "animation.miku.greet",
+        "surprised": "animation.miku.surprised",
+        "bonded_idle": "animation.miku.bonded_idle"
       },
       "scripts": {
         "animate": [
@@ -41,10 +43,16 @@
             "alert": "query.is_on_fire || query.health < 8"
           },
           {
-            "curious": "query.has_target && !query.is_on_fire && query.health >= 8"
+            "surprised": "query.has_target && (math.abs(query.target_x_rotation) > 32 || math.abs(query.target_y_rotation) > 48) && !query.is_on_fire && query.health >= 8"
+          },
+          {
+            "curious": "query.has_target && !(math.abs(query.target_x_rotation) > 32 || math.abs(query.target_y_rotation) > 48) && !query.is_on_fire && query.health >= 8"
           },
           {
             "greet": "query.has_owner && query.modified_move_speed >= 0.01 && !query.is_on_fire && query.health >= 8"
+          },
+          {
+            "bonded_idle": "query.has_owner && query.modified_move_speed < 0.01 && !query.has_target && !query.is_on_fire && query.health >= 8"
           },
           {
             "happy": "query.has_owner && query.modified_move_speed < 0.01 && !query.has_target && !query.is_on_fire && query.health >= 8"
