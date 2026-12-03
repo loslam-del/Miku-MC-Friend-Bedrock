@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "miku:companion",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/miku"
+      },
+      "geometry": {
+        "default": "geometry.miku"
+      },
+      "render_controllers": [
+        "controller.render.miku"
+      ]
+    }
+  }
+}
