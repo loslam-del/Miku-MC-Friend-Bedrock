@@ -28,6 +28,8 @@ jobs:
                   json.load(f)
               print(f"Valid JSON: {path}")
           PY
+          test -f behavior_pack/scripts/miku_dialogue.js
+          node --check behavior_pack/scripts/miku_dialogue.js
 
       - name: Package MCADDON
         run: |
