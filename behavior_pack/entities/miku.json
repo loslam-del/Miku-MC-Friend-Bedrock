@@ -74,12 +74,10 @@
         "priority": 1,
         "look_distance": 12,
         "probability": 1,
-        "look_time": {
-          "min": 2,
-          "max": 4
-        },
         "angle_of_view_horizontal": 360,
-        "angle_of_view_vertical": 180
+        "angle_of_view_vertical": 180,
+        "min_look_time": 2,
+        "max_look_time": 4
       },
       "minecraft:behavior.random_look_around": {
         "priority": 7
@@ -92,17 +90,15 @@
         "priority": 3,
         "look_distance": 10,
         "probability": 1,
-        "look_time": {
-          "min": 2,
-          "max": 4
-        },
         "angle_of_view_horizontal": 360,
         "angle_of_view_vertical": 180,
         "filters": {
           "test": "is_family",
           "subject": "other",
           "value": "mob"
-        }
+        },
+        "min_look_time": 2,
+        "max_look_time": 4
       }
     },
     "events": {
