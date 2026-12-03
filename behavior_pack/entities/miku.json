@@ -67,7 +67,12 @@
         "priority": 4,
         "speed_multiplier": 1.1,
         "items": [
-          "minecraft:cookie"
+          "minecraft:cookie",
+          "minecraft:dandelion",
+          "minecraft:poppy",
+          "minecraft:blue_orchid",
+          "minecraft:cornflower",
+          "minecraft:sunflower"
         ]
       },
       "minecraft:behavior.look_at_player": {
@@ -84,7 +89,10 @@
       },
       "minecraft:behavior.random_stroll": {
         "priority": 8,
-        "speed_multiplier": 1
+        "speed_multiplier": 0.85,
+        "xz_dist": 5,
+        "y_dist": 2,
+        "interval": 80
       },
       "minecraft:behavior.look_at_entity": {
         "priority": 4,
