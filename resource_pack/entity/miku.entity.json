@@ -14,7 +14,25 @@
       },
       "render_controllers": [
         "controller.render.miku"
-      ]
+      ],
+      "animations": {
+        "idle": "animation.miku.idle",
+        "walk": "animation.miku.walk",
+        "look": "animation.miku.look"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "idle": "query.modified_move_speed < 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed >= 0.01"
+          },
+          {
+            "look": "query.modified_move_speed < 0.01"
+          }
+        ]
+      }
     }
   }
 }
