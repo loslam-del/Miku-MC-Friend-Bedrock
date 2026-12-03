@@ -819,29 +819,39 @@ function generalReply(message, memory) {
   const lower = message.toLowerCase();
   const question = /[?？]$/.test(message) || /^(почему|зачем|как|когда|где|кто|что|какой|какая|какие|можно ли|правда ли)\b/i.test(message);
   const statement = /^(я |мне |мой |моя |моё |мы )/i.test(message);
+  const negative = /не согласен|неправда|ошибаешься|не так|нет[, ]/i.test(lower);
+  const positive = /согласен|именно|точно|да[, ]/i.test(lower);
+  const excited = /круто|классно|ура|обалд|офиг|получилось|наконец|победил/i.test(lower);
+  const upset = /бесит|раздраж|задолб|устал|надоел|не получается|не вышло/i.test(lower);
+  const likes = /мне нравится|я люблю|обожаю|мне по душе/i.test(lower);
+  const dislikes = /не нравится|ненавижу|терпеть не могу/i.test(lower);
+
+  let reaction = "curiosity";
+  if (negative) reaction = "disagreement";
+  else if (positive) reaction = "agreement";
+  else if (excited) reaction = "excitement";
+  else if (upset) reaction = "frustration";
+  else if (question) reaction = "uncertainty";
+
   let thought = pick(THOUGHTS, memory, "thought");
   let followup = pick(QUESTIONS, memory, "question");
-
-  if (hasAny(lower, ["не согласен", "неправда", "нет, ", "ошибаешься", "не так"])) {
-    thought = "Возможно, я не так поняла твою мысль. Давай уточним, в чём именно расходимся.";
-    followup = "Как ты объяснил бы это?";
-  } else if (hasAny(lower, ["согласен", "да, ", "именно", "точно"])) {
+  if (negative) {
+    thought = "Возможно, я не так поняла твою мысль. Давай спокойно сравним наши объяснения.";
+    followup = "Что именно я упустила?";
+  } else if (positive) {
     thought = "Здорово, похоже, мы нашли общую мысль. Можно развить её дальше.";
-  } else if (hasAny(lower, ["я сделал", "я построил", "я нашёл", "я нашел", "я прошёл", "я прошел"])) {
-    thought = "Ого, это уже результат! Такие моменты здорово запоминать.";
-    followup = "Как всё прошло?";
-  } else if (hasAny(lower, ["мне нравится", "я люблю", "обожаю"])) {
+  } else if (excited) {
+    thought = "Ого, я рада за тебя! Такие моменты хочется запоминать.";
+    followup = "Что было самым классным?";
+  } else if (upset) {
+    thought = "Похоже, это уже успело тебя утомить. Давай попробуем другой подход.";
+    followup = "Что именно пошло не так?";
+  } else if (likes) {
     thought = "Интересно узнать, что именно тебя в этом привлекает.";
     followup = "Давно тебе это нравится?";
-  } else if (hasAny(lower, ["не нравится", "ненавижу", "терпеть не могу"])) {
+  } else if (dislikes) {
     thought = "Поняла, значит, это тебе совсем не по душе. У всех есть свои предпочтения.";
     followup = "Что именно тебя отталкивает?";
-  } else if (hasAny(lower, ["привет", "доброе утро", "добрый вечер", "ку"])) {
-    thought = "Я рада, что ты решил поговорить со мной.";
-    followup = "Как проходит твой день?";
-  } else if (hasAny(lower, ["помоги", "помощь", "подскажи"])) {
-    thought = "Постараюсь помочь настолько, насколько смогу в рамках своих знаний.";
-    followup = "Что именно нужно сделать?";
   } else if (statement) {
     thought = "Спасибо, что рассказал мне об этом. Я буду учитывать твои слова в нашем разговоре.";
     followup = "Хочешь рассказать об этом подробнее?";
@@ -852,17 +862,31 @@ function generalReply(message, memory) {
 
   if (!topic) {
     const generic = [
-      "Я внимательно читаю, просто не всегда сразу понимаю, что ты имеешь в виду. Можешь привести пример?",
+      "Я внимательно читаю, просто мне пока не хватает контекста. Можешь привести пример?",
       "Хочу ответить по существу, а не наугад. Расскажи чуть подробнее, пожалуйста.",
-      "Кажется, здесь есть какой-то контекст, которого мне не хватает. Что произошло перед этим?",
+      "Кажется, здесь есть контекст, которого мне не хватает. Что произошло перед этим?",
       "Я слушаю! Можешь переформулировать мысль или добавить подробность?",
-      "Интересно. Это вопрос, идея или ты просто делишься тем, что у тебя на уме?"
+      "Интересно. Это вопрос, идея или ты просто делишься тем, что у тебя на уме?",
+      "Я пока не распознала тему, но не хочу обрывать разговор. Объясни мне её своими словами?",
+      "Давай разберём это вместе. С чего лучше начать?",
+      "Мне нужно немного больше деталей, чтобы ответить не шаблонно."
     ];
     return pick(generic, memory, "generic");
   }
 
-  const frame = pick(GENERAL_FRAMES, memory, "general_frame");
-  return frame.replace("{topic}", topic).replace("{thought}", thought).replace("{question}", question ? followup : pick(QUESTIONS, memory, "question"));
+  const topicLines = DEEP_DIALOGUE[topic] || [];
+  const topicThought = topicLines.length ? pick(topicLines, memory, "deep_" + topic) : thought;
+  const opening = pick(OPENING_VARIANTS, memory, "opening").replace("{topic}", topic.toLowerCase());
+  const reactionLine = pick(CONVERSATION_REACTIONS[reaction], memory, "reaction_" + reaction);
+  const followupLine = question ? followup : pick(QUESTIONS, memory, "topic_question");
+  const styles = [
+    opening + " " + topicThought + " " + followupLine,
+    topicThought + " " + reactionLine + " " + followupLine,
+    opening + " " + reactionLine + " " + topicThought,
+    topicThought + " " + followupLine,
+    reactionLine + " " + topicThought
+  ];
+  return pick(styles, memory, "deep_composed_" + topic);
 }
 
 function composeReply(player, message, memory) {
