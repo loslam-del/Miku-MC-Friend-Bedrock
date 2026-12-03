@@ -1,0 +1,58 @@
+name: Build Miku Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android_app/**"
+      - ".github/workflows/build-miku-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Miku project
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Fetch pinned llama.cpp Android runtime
+        run: |
+          git clone --filter=blob:none https://github.com/ggml-org/llama.cpp.git /tmp/llama.cpp
+          git -C /tmp/llama.cpp checkout 75d911fff3e880fda4d5eadb3bba22bcebbb7293
+          mkdir -p android-build
+          cp -a /tmp/llama.cpp/examples/llama.android/. android-build/
+          mkdir -p android-build/app/src/main/java/com/example/llama
+          cp android_app/MikuMainActivity.kt android-build/app/src/main/java/com/example/llama/MainActivity.kt
+          sed -i 's/AI Chat basic sample/Miku Local/' android-build/app/src/main/res/values/strings.xml
+
+      - name: Install Android build components
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.31.6"
+
+      - name: Build debug APK
+        working-directory: android-build
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: miku-local-debug-apk
+          path: android-build/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
