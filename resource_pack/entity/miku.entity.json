@@ -21,7 +21,10 @@
         "eye_track": "animation.miku.eye_track",
         "blink": "animation.miku.blink",
         "look": "animation.miku.look",
-        "alert": "animation.miku.alert"
+        "alert": "animation.miku.alert",
+        "curious": "animation.miku.curious",
+        "happy": "animation.miku.happy",
+        "neutral": "animation.miku.neutral"
       },
       "scripts": {
         "animate": [
@@ -34,9 +37,17 @@
           "eye_track",
           "blink",
           {
-            "look": "query.target_x_rotation != 0 || query.target_y_rotation != 0"
+            "alert": "query.is_on_fire || query.health < 8"
           },
-          "alert"
+          {
+            "curious": "query.has_target && !query.is_on_fire && query.health >= 8"
+          },
+          {
+            "happy": "query.has_owner && !query.has_target && !query.is_on_fire && query.health >= 8"
+          },
+          {
+            "neutral": "!query.has_owner && !query.has_target && !query.is_on_fire && query.health >= 8"
+          }
         ]
       }
     }
