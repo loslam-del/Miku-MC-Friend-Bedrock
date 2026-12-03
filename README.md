@@ -55,3 +55,5 @@ The automatic first-spawn check is implemented with a Behavior Pack tick functio
 ## Local AI companion
 - A 4B-class offline model is the selected target; Android inference and the game bridge are not yet implemented.
 - See [AI integration plan](ai/README.md), [Miku personality dossier](ai/personality/MIKU_PERSONA_RU.md), and [original contextual dialogue seeds](ai/dialogues/seed_dialogues_ru.json).
+
+**Integration note:** The mobile Bedrock client does not expose the Dedicated-Server-only `@minecraft/server-net` API. See [AI integration status](ai/README.md) before assuming an Android local app can directly control the in-game companion.
