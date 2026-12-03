@@ -5,34 +5,31 @@ An independent Minecraft Bedrock companion add-on project for Android.
 ## Target
 - Minecraft Bedrock: 1.21.114.01
 - Add-on format: Behavior Pack + Resource Pack
-- Current prototype: summonable Miku companion with a custom entity model, basic idle/walk animation, cookie taming, and owner-follow behavior.
+- Current prototype: Miku automatically spawns beside each player once per world/player, with a custom entity model, basic idle/walk animation, cookie taming, and owner-follow behavior.
 
 ## Project structure
 - `behavior_pack/` — entity behavior and gameplay logic
 - `resource_pack/` — model, texture, animation, and client entity files
 
 ## Current prototype
-
 1. Import and activate **both** the Behavior Pack and Resource Pack in a test world.
-2. Summon Miku with:
-   ```
-   /summon miku:companion
-   ```
-3. Offer Miku a cookie to tame her.
+2. When a player enters the world, Miku should appear about 1.5 blocks beside them automatically.
+3. Miku currently appears untamed. Offer her a cookie to tame her.
 4. After taming, she should follow her owner. Holding a cookie also attracts an untamed Miku.
 
-The follow behavior uses Bedrock's built-in owner navigation. It is a first implementation and still needs in-game testing on the target version.
+The automatic first-spawn check is implemented with a Behavior Pack tick function and a player tag, so it should not repeatedly create Miku every tick. The follow behavior uses Bedrock's built-in owner navigation. Both behaviors still need in-game testing on Minecraft Bedrock 1.21.114.01.
 
 ## Status
 - [x] Behavior Pack manifest
 - [x] Resource Pack manifest
 - [x] Summonable companion entity
+- [x] Automatic first spawn beside each player
 - [x] Basic humanoid geometry and texture
 - [x] Idle and walk animation bindings
 - [x] Cookie taming
 - [x] Follow-owner behavior with teleport recovery
 - [x] Removed the overlapping idle/look animation trigger
-- [ ] Verify pack import and behavior in Minecraft Bedrock 1.21.114.01
+- [ ] Verify pack import and automatic spawn in Minecraft Bedrock 1.21.114.01
 - [ ] Replace placeholder appearance with the finished Miku model/texture
 - [ ] Independent eyes, pupils, eyelids, blinking, and expressions
 - [ ] Stay/return commands and reliable companion modes
