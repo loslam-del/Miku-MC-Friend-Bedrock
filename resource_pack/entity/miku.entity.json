@@ -50,9 +50,6 @@
       "scripts": {
         "animate": [
           {
-            "idle": "query.modified_move_speed < 0.01"
-          },
-          {
             "walk": "query.modified_move_speed >= 0.01"
           },
           "eye_track",
@@ -94,9 +91,6 @@
             "curious_bounce": "query.has_target && math.mod(query.life_time, 9) >= 6 && math.mod(query.life_time, 9) < 9 && !query.is_on_fire && query.health >= 8"
           },
           {
-            "greet": "query.has_owner && query.modified_move_speed >= 0.01 && !query.is_on_fire && query.health >= 8"
-          },
-          {
             "greet_wave": "query.has_owner && query.modified_move_speed >= 0.01 && math.mod(query.life_time, 9) >= 0 && math.mod(query.life_time, 9) < 3 && !query.is_on_fire && query.health >= 8"
           },
           {
@@ -104,9 +98,6 @@
           },
           {
             "greet_hands": "query.has_owner && query.modified_move_speed >= 0.01 && math.mod(query.life_time, 9) >= 6 && math.mod(query.life_time, 9) < 9 && !query.is_on_fire && query.health >= 8"
-          },
-          {
-            "bonded_idle": "query.has_owner && query.modified_move_speed < 0.01 && !query.has_target && !query.is_on_fire && query.health >= 8"
           },
           {
             "idle_breathe": "query.modified_move_speed < 0.01 && !query.has_target && math.mod(query.life_time, 12) >= 0 && math.mod(query.life_time, 12) < 4 && !query.is_on_fire && query.health >= 8"
