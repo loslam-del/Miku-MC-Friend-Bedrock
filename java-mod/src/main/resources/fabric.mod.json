@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "miku_friend",
+  "version": "${version}",
+  "name": "Miku Friend",
+  "description": "A reactive Miku companion for Minecraft Java Edition.",
+  "authors": ["Project contributors"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.miku.friend.MikuFriendMod"] },
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
