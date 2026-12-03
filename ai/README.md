@@ -37,6 +37,7 @@ This repository does not yet contain model weights or an Android inference runti
 - [x] Write the first detailed personality dossier.
 - [x] Add original contextual seed dialogue.
 - [ ] Select and benchmark a specific quantized model on the target phone.
+- [x] Expand original contextual dialogue library to 59 categories / 288 lines.
 - [ ] Implement Android local inference host.
 - [ ] Implement a secure local bridge between the Android host and Bedrock.
 - [ ] Implement persistent local memory and dialogue validation.
@@ -44,3 +45,17 @@ This repository does not yet contain model weights or an Android inference runti
 
 ## Canon and originality
 The reference JAR inventory shows dedicated dialogue, perception, mind/LLM, diary, and task subsystems, and 465 dialogue/response Markdown resources. The Java bytecode has not been decompiled and the full reference dialogue set has not been semantically audited. The dossier therefore distinguishes confirmed structural observations from this project's independently written personality design. Dialogue seeds are original and do not reproduce the reference text.
+
+## Critical Android Bedrock client limitation
+
+The target is the normal Minecraft Bedrock Android client, not Bedrock Dedicated Server. Microsoft documents `@minecraft/server-net` as Dedicated-Server-only; it does not work inside the game client or Realms. Therefore a normal mobile Behavior Pack cannot simply POST to `127.0.0.1` and call a separate Android LLM app. A separate local app can run inference, but that alone does not create a supported communication channel from the retail Bedrock client to that app.
+
+Do not add `@minecraft/server-net` to this mobile pack: it would make the pack fail to load in the target client. A real direct integration requires one of these architectural changes:
+- Run the world on a Bedrock Dedicated Server with server networking enabled, then connect that server to a local inference host (but the model would run on the server host, not automatically on the phone).
+- Use a supported client-side integration mechanism if Mojang exposes one for the target release; none has been confirmed for this target.
+
+For the requested phone-only, offline setup, we should not pretend that a background Android app can control the in-game companion. The next implementation step is to verify the phone's exact hardware and decide whether to build a standalone local Miku chat/runtime prototype first, or change the Minecraft hosting architecture.
+
+## Hardware caution
+
+The device metadata seen in this session identifies the handset as OPPO CPH2799. OPPO's global CPH2799 specification page lists Helio G100 and 8 GB physical RAM configurations. OPPO's China-market A6 Pro PLN110 lists Dimensity 7300 and up to 16 GB physical RAM, but it is a different model code. The displayed "16 GB" on an Android phone may also include RAM expansion/virtual memory. Do not select or promise a 4B runtime profile until the exact model code and physical RAM are confirmed.
