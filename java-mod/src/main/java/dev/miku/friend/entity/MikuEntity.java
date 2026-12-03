@@ -1,0 +1,91 @@
+package dev.miku.friend.entity;
+
+import dev.miku.friend.MikuFriendMod;
+import dev.miku.friend.ai.MikuGoals;
+import dev.miku.friend.data.MikuMemory;
+import dev.miku.friend.dialogue.MikuDialogue;
+import dev.miku.friend.perception.MikuPerception;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.world.World;
+import net.minecraft.nbt.NbtCompound;
+
+import java.util.UUID;
+
+public class MikuEntity extends MobEntity {
+    private final MikuMemory memory = new MikuMemory();
+    private final MikuPerception perception = new MikuPerception();
+    private UUID companionOwner;
+    private int moodTicks;
+    private String mood = "curious";
+
+    public MikuEntity(EntityType<? extends MobEntity> type, World world) {
+        super(type, world);
+        this.setCustomName(Text.literal("Мику"));
+        this.setCustomNameVisible(true);
+    }
+
+    @Override protected void initGoals() {
+        this.goalSelector.add(1, new MikuGoals.StayNearOwnerGoal(this, 1.15, 3.0f, 18.0f));
+        this.goalSelector.add(2, new MikuGoals.WanderAndObserveGoal(this, 0.85));
+        this.goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 12.0f, 1.0f));
+        this.goalSelector.add(4, new LookAroundGoal(this));
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (!getWorld().isClient && getWorld() instanceof ServerWorld serverWorld) {
+            perception.tick(this, serverWorld);
+            if (moodTicks > 0) moodTicks--;
+            else if (!"curious".equals(mood)) mood = "curious";
+        }
+    }
+
+    @Override public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        ItemStack held = player.getStackInHand(hand);
+        if (held.isOf(Items.COOKIE) && companionOwner == null) {
+            if (!player.getAbilities().creativeMode) held.decrement(1);
+            companionOwner = player.getUuid();
+            memory.remember("owner_name", player.getName().getString());
+            setMood("happy", 240);
+            player.sendMessage(Text.literal("§dМику: §fТеперь я пойду с тобой!"), false);
+            return ActionResult.SUCCESS;
+        }
+        if (companionOwner != null && companionOwner.equals(player.getUuid())) {
+            String reply = MikuDialogue.reply("привет", memory);
+            player.sendMessage(Text.literal("§dМику: §f" + reply), false);
+            return ActionResult.SUCCESS;
+        }
+        return super.interactMob(player, hand);
+    }
+
+    public UUID getCompanionOwner() { return companionOwner; }
+    public MikuMemory getMemory() { return memory; }
+    public MikuPerception getPerception() { return perception; }
+    public String getMood() { return mood; }
+    public void setMood(String mood, int ticks) { this.mood = mood; this.moodTicks = ticks; }
+
+    @Override public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        if (companionOwner != null) nbt.putUuid("MikuOwner", companionOwner);
+        nbt.putString("MikuMood", mood);
+        memory.writeNbt(nbt);
+    }
+
+    @Override public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        companionOwner = nbt.containsUuid("MikuOwner") ? nbt.getUuid("MikuOwner") : null;
+        mood = nbt.getString("MikuMood");
+        if (mood.isBlank()) mood = "curious";
+        memory.readNbt(nbt);
+    }
+}
