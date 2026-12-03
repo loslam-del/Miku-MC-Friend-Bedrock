@@ -43,6 +43,8 @@ class MainActivity : AppCompatActivity() {
     private val adapter = MessageAdapter(messages)
     private val turns = mutableListOf<Pair<String, String>>()
     @Volatile private var engineInitialized = false
+    @Volatile private var engineInitError: String? = null
+    private var loadedModelPath: String? = null
     private var modelReady = false
     private var generationJob: Job? = null
     private val prefs by lazy { getSharedPreferences("miku_local_memory", MODE_PRIVATE) }
@@ -90,8 +92,9 @@ class MainActivity : AppCompatActivity() {
                     modelStatus.text = "МИКУ • Движок готов\nВыбери GGUF-модель. Файл останется на устройстве."
                 }
             } catch (error: Exception) {
+                engineInitError = error.message ?: "ошибка инициализации"
                 withContext(Dispatchers.Main) {
-                    showError("Не удалось запустить локальный движок: " + (error.message ?: "ошибка"))
+                    showError("Не удалось запустить локальный движок: " + engineInitError)
                 }
             }
         }
@@ -106,10 +109,14 @@ class MainActivity : AppCompatActivity() {
             try {
                 val modelFile = withContext(Dispatchers.IO) { copyModelIntoPrivateStorage(uri) }
                 withContext(Dispatchers.IO) {
-                    while (!engineInitialized) delay(100)
+                    while (!engineInitialized) {
+                        engineInitError?.let { error("Локальный движок не запустился: " + it) }
+                        delay(100)
+                    }
                     engine.loadModel(modelFile.absolutePath)
                     engine.setSystemPrompt(buildSystemPrompt())
                 }
+                loadedModelPath = modelFile.absolutePath
                 modelReady = true
                 modelStatus.text = "МИКУ • На связи офлайн\nМодель: " + modelFile.name +
                     "\nДолгое нажатие здесь — очистить память."
@@ -270,7 +277,29 @@ class MainActivity : AppCompatActivity() {
                 messages.clear()
                 persistConversation()
                 adapter.notifyDataSetChanged()
-                modelStatus.text = if (modelReady) "МИКУ • На связи офлайн" else "МИКУ • Локальный режим"
+                val path = loadedModelPath
+                if (modelReady && path != null) {
+                    actionButton.isEnabled = false
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        try {
+                            engine.cleanUp()
+                            engine.loadModel(path)
+                            engine.setSystemPrompt(buildSystemPrompt())
+                            withContext(Dispatchers.Main) {
+                                actionButton.isEnabled = true
+                                modelStatus.text = "МИКУ • Память очищена, чат перезапущен"
+                            }
+                        } catch (error: Exception) {
+                            withContext(Dispatchers.Main) {
+                                modelReady = false
+                                actionButton.isEnabled = true
+                                showError("Память очищена, но модель нужно загрузить заново: " + (error.message ?: "ошибка"))
+                            }
+                        }
+                    }
+                } else {
+                    modelStatus.text = "МИКУ • Локальный режим"
+                }
             }
             .show()
     }
@@ -282,6 +311,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         generationJob?.cancel()
+        input.post {
+            if (!isFinishing && !isDestroyed) {
+                input.isEnabled = modelReady
+                actionButton.isEnabled = true
+            }
+        }
         super.onStop()
     }
 
