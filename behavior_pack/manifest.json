@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Miku Companion - Behavior",
+    "description": "Behavior pack for the Miku companion with an offline in-game dialogue system.",
+    "uuid": "4d16e2a8-88c7-4a56-a42f-0c6a9c1b1f01",
+    "version": [
+      0,
+      2,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      114
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "4d16e2a8-88c7-4a56-a42f-0c6a9c1b1f02",
+      "version": [
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/miku_dialogue.js",
+      "uuid": "4d16e2a8-88c7-4a56-a42f-0c6a9c1b1f04",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "4d16e2a8-88c7-4a56-a42f-0c6a9c1b1f03",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.3.0-beta"
+    }
+  ]
+}

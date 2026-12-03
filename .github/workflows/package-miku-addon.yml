@@ -1,0 +1,46 @@
+name: Package Miku Bedrock Add-on
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "behavior_pack/**"
+      - "resource_pack/**"
+      - ".github/workflows/package-miku-addon.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Miku project
+        uses: actions/checkout@v4
+
+      - name: Validate pack manifests
+        run: |
+          python - <<'PY'
+          import json
+          for path in ("behavior_pack/manifest.json", "resource_pack/manifest.json"):
+              with open(path, encoding="utf-8") as f:
+                  json.load(f)
+              print(f"Valid JSON: {path}")
+          PY
+          test -f behavior_pack/scripts/miku_dialogue.js
+          node --check behavior_pack/scripts/miku_dialogue.js
+
+      - name: Package MCADDON
+        run: |
+          mkdir -p dist
+          cd "$GITHUB_WORKSPACE"
+          zip -qr dist/Miku-MC-Friend-Bedrock.mcaddon behavior_pack resource_pack
+
+      - name: Upload add-on
+        uses: actions/upload-artifact@v4
+        with:
+          name: Miku-MC-Friend-Bedrock-MCADDON
+          path: dist/Miku-MC-Friend-Bedrock.mcaddon
+          if-no-files-found: error
+          retention-days: 30

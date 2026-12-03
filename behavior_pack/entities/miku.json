@@ -1,0 +1,149 @@
+{
+  "format_version": "1.20.80",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "miku:companion",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "miku:tamed": {
+        "minecraft:is_tamed": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "miku",
+          "companion",
+          "mob"
+        ]
+      },
+      "minecraft:nameable": {},
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:movement": {
+        "value": 0.25
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.8
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_water": false
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:tameable": {
+        "probability": 1,
+        "tame_items": [
+          "minecraft:cookie"
+        ],
+        "tame_event": {
+          "event": "miku:on_tame",
+          "target": "self"
+        }
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.follow_owner": {
+        "priority": 3,
+        "speed_multiplier": 1.2,
+        "start_distance": 4,
+        "stop_distance": 2,
+        "can_teleport": true
+      },
+      "minecraft:behavior.tempt": {
+        "priority": 4,
+        "speed_multiplier": 1.1,
+        "items": [
+          "minecraft:cookie",
+          "minecraft:dandelion",
+          "minecraft:poppy",
+          "minecraft:blue_orchid",
+          "minecraft:cornflower",
+          "minecraft:sunflower"
+        ]
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 5,
+        "look_distance": 12,
+        "probability": 1,
+        "angle_of_view_horizontal": 360,
+        "angle_of_view_vertical": 180,
+        "min_look_time": 2,
+        "max_look_time": 4
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 7
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 8,
+        "speed_multiplier": 0.85,
+        "xz_dist": 5,
+        "y_dist": 2,
+        "interval": 80
+      },
+      "minecraft:behavior.look_at_entity": {
+        "priority": 4,
+        "look_distance": 14,
+        "probability": 1,
+        "angle_of_view_horizontal": 360,
+        "angle_of_view_vertical": 180,
+        "filters": {
+          "test": "is_family",
+          "subject": "other",
+          "value": "mob"
+        },
+        "min_look_time": 2,
+        "max_look_time": 5
+      },
+      "minecraft:behavior.avoid_mob_type": {
+        "priority": 1,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "monster"
+            },
+            "max_dist": 10
+          },
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "creeper"
+            },
+            "max_dist": 14
+          }
+        ],
+        "walk_speed_multiplier": 1.35,
+        "sprint_speed_multiplier": 1.65
+      },
+      "minecraft:behavior.panic": {
+        "priority": 2,
+        "speed_multiplier": 1.35
+      }
+    },
+    "events": {
+      "miku:on_tame": {
+        "add": {
+          "component_groups": [
+            "miku:tamed"
+          ]
+        }
+      }
+    }
+  }
+}
