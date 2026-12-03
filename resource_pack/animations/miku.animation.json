@@ -296,8 +296,8 @@
           "position": [
             {
               "0.0": [
-                "math.clamp(query.target_y_rotation * 0.035, -0.45, 0.45)",
-                "math.clamp(query.target_x_rotation * -0.025, -0.25, 0.25)",
+                "math.clamp(query.target_y_rotation * 0.025, -0.32, 0.32)",
+                "math.clamp(query.target_x_rotation * -0.018, -0.18, 0.18)",
                 0
               ]
             }
@@ -316,8 +316,8 @@
           "position": [
             {
               "0.0": [
-                "math.clamp(query.target_y_rotation * 0.035, -0.45, 0.45)",
-                "math.clamp(query.target_x_rotation * -0.025, -0.25, 0.25)",
+                "math.clamp(query.target_y_rotation * 0.025, -0.32, 0.32)",
+                "math.clamp(query.target_x_rotation * -0.018, -0.18, 0.18)",
                 0
               ]
             }
@@ -336,8 +336,8 @@
           "rotation": [
             {
               "0.0": [
-                "math.clamp(query.target_x_rotation * 0.12, -8, 8)",
-                0,
+                "math.clamp(query.target_x_rotation * 0.16, -10, 10)",
+                "math.clamp(query.target_y_rotation * -0.08, -6, 6)",
                 0
               ]
             }
@@ -347,8 +347,19 @@
           "rotation": [
             {
               "0.0": [
-                "math.clamp(query.target_x_rotation * 0.12, -8, 8)",
-                0,
+                "math.clamp(query.target_x_rotation * 0.16, -10, 10)",
+                "math.clamp(query.target_y_rotation * -0.08, -6, 6)",
+                0
+              ]
+            }
+          ]
+        },
+        "head": {
+          "rotation": [
+            {
+              "0.0": [
+                "math.clamp(query.target_x_rotation * 0.22, -18, 18)",
+                "math.clamp(query.target_y_rotation * 0.28, -24, 24)",
                 0
               ]
             }
@@ -539,6 +550,66 @@
               "3.6": [
                 0,
                 0,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "animation.miku.alert": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            {
+              "0.0": [
+                "query.is_on_fire ? -8 : (query.health < 8 ? -5 : 0)",
+                "query.is_on_fire ? math.sin(query.life_time * 12) * 3 : 0",
+                0
+              ]
+            }
+          ]
+        },
+        "browLeft": {
+          "rotation": [
+            {
+              "0.0": [
+                "query.is_on_fire || query.health < 8 ? -12 : 0",
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "browRight": {
+          "rotation": [
+            {
+              "0.0": [
+                "query.is_on_fire || query.health < 8 ? -12 : 0",
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "eyelidLeft": {
+          "position": [
+            {
+              "0.0": [
+                0,
+                "query.is_on_fire || query.health < 8 ? -0.18 : 0",
+                0
+              ]
+            }
+          ]
+        },
+        "eyelidRight": {
+          "position": [
+            {
+              "0.0": [
+                0,
+                "query.is_on_fire || query.health < 8 ? -0.18 : 0",
                 0
               ]
             }
