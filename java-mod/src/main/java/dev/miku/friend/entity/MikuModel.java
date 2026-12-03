@@ -1,6 +1,9 @@
 package dev.miku.friend.entity;
 
 import net.minecraft.client.model.*;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.util.Identifier;
@@ -9,13 +12,15 @@ import dev.miku.friend.animation.MikuFaceController;
 
 public final class MikuModel extends EntityModel<MikuEntity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Identifier.of("miku_friend", "miku"), "main");
+    private final ModelPart rootPart;
     private final ModelPart head, body, leftArm, rightArm, leftLeg, rightLeg;
     private final ModelPart leftEye, rightEye, leftPupil, rightPupil, leftPupilWide, rightPupilWide;
     private final MikuFaceController face = new MikuFaceController();
     private final ModelPart leftBrow, rightBrow, mouth, closedLeft, closedRight, hairTop, hairLeft, hairRight;
 
     public MikuModel(ModelPart root) {
-        super(root);
+        super(RenderLayer::getEntityCutoutNoCull);
+        this.rootPart = root;
         body=root.getChild("body"); head=root.getChild("head");
         leftArm=root.getChild("left_arm"); rightArm=root.getChild("right_arm");
         leftLeg=root.getChild("left_leg"); rightLeg=root.getChild("right_leg");
@@ -62,8 +67,6 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         boolean blink=(entity.age%91)<4;
         boolean dilated=entity.getPerception().situation().equals("alert") || entity.getMood().equals("worried") || entity.getMood().equals("happy");
         leftEye.visible=rightEye.visible=!blink;
-        leftPupil.visible=rightPupil.visible=!blink&&!dilated;
-        leftPupilWide.visible=rightPupilWide.visible=!blink&&dilated;
         closedLeft.visible=closedRight.visible=blink;
         leftBrow.pitch=rightBrow.pitch=entity.getMood().equals("worried")?-.18f:0;
         mouth.yaw=entity.getMood().equals("happy")?0.12f:0;
@@ -82,8 +85,13 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         rightPupil.pivotX=rightPupilWide.pivotX=2.0f+face.gazeX();
         leftPupil.pivotY=leftPupilWide.pivotY=-3.2f+face.gazeY();
         rightPupil.pivotY=rightPupilWide.pivotY=-3.2f+face.gazeY();
-        float pupilScale=face.pupilScale();
-        leftPupil.scaleX=rightPupil.scaleX=leftPupilWide.scaleX=rightPupilWide.scaleX=pupilScale;
-        leftPupil.scaleY=rightPupil.scaleY=leftPupilWide.scaleY=rightPupilWide.scaleY=pupilScale;
+        boolean pupilsExpanded = face.pupilScale() > 1.12f;
+        leftPupil.visible=rightPupil.visible=!blink&&!pupilsExpanded;
+        leftPupilWide.visible=rightPupilWide.visible=!blink&&pupilsExpanded;
+    }
+
+    @Override
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        rootPart.render(matrices, vertices, light, overlay, color);
     }
 }
