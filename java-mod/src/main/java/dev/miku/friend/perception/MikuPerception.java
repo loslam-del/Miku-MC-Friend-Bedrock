@@ -3,7 +3,7 @@ package dev.miku.friend.perception;
 import dev.miku.friend.entity.MikuEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.world.World;
 import net.minecraft.entity.player.PlayerEntity;
 import java.util.Comparator;
 import java.util.List;
@@ -12,7 +12,7 @@ public final class MikuPerception {
     private LivingEntity focus;
     private int scanCooldown;
     private String situation="calm";
-    public void tick(MikuEntity miku, ServerWorld world) {
+    public void tick(MikuEntity miku, World world) {
         if(scanCooldown-->0)return; scanCooldown=8;
         List<LivingEntity> nearby=world.getEntitiesByClass(LivingEntity.class,miku.getBoundingBox().expand(12),e->e.isAlive()&&e!=miku);
         focus=nearby.stream().min(Comparator.comparingDouble(miku::squaredDistanceTo)).orElse(null);
