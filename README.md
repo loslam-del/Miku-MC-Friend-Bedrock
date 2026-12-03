@@ -5,7 +5,7 @@ An independent Minecraft Bedrock companion add-on project for Android.
 ## Target
 - Minecraft Bedrock: 1.21.114.01
 - Add-on format: Behavior Pack + Resource Pack
-- Current prototype: Miku automatically spawns beside each player once per world/player, with a custom entity model, basic idle/walk animation, cookie taming, and owner-follow behavior.
+- Current prototype: Miku automatically spawns beside each player once per world/player. The add-on now has a first facial rig pass (separate eyes, pupils, eyelids and brows), blink/gaze animations, player/mob gaze goals, and cautious behavior around hostile mobs. In-game validation is still pending.
 
 ## Project structure
 - `behavior_pack/` — entity behavior and gameplay logic
@@ -31,9 +31,11 @@ The automatic first-spawn check is implemented with a Behavior Pack tick functio
 - [x] Removed the overlapping idle/look animation trigger
 - [ ] Verify pack import and automatic spawn in Minecraft Bedrock 1.21.114.01
 - [ ] Replace placeholder appearance with the finished Miku model/texture
-- [ ] Independent eyes, pupils, eyelids, blinking, and expressions
+- [x] First independent eye/pupil/eyelid/brow rig and blink/gaze animation pass (needs in-game visual tuning)
+- [ ] Full expression states and reliable independent eye tracking
+- [x] Basic hostile-mob awareness: look toward monsters and avoid nearby monsters (needs in-game AI testing)
 - [ ] Stay/return commands and reliable companion modes
-- [ ] Contextual dialogue and reactions
+- [ ] Contextual dialogue and reactions (greeting, gifts, danger, weather, sleep, discoveries)
 - [ ] Persistent memory and bounded world tasks
 
 ## Development notes
