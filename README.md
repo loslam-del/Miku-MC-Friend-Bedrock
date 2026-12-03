@@ -5,7 +5,7 @@ An independent Minecraft Bedrock companion add-on project for Android.
 ## Target
 - Minecraft Bedrock: 1.21.114.01
 - Add-on format: Behavior Pack + Resource Pack
-- Current prototype: Miku automatically spawns beside each player once per world/player. The add-on now has a first facial rig pass (separate eyes, pupils, eyelids and brows), blink/gaze animations, player/mob gaze goals, expressive facial states (neutral/curious/happy/alert), and cautious behavior around hostile mobs, a dedicated creeper avoidance radius, and a greeting wave while moving with her owner. In-game validation is still pending.
+- Current prototype: Miku automatically spawns beside each player once per world/player. The add-on now has a first facial rig pass (separate eyes, pupils, eyelids and brows), blink/gaze animations, player/mob gaze goals, expressive facial states (neutral/curious/happy/alert), and cautious behavior around hostile mobs, a dedicated creeper avoidance radius, and a greeting wave while moving with her owner, a small owner-bonded idle motion, a surprised reaction to abrupt gaze shifts, and flower-based attraction. In-game validation is still pending.
 
 ## Project structure
 - `behavior_pack/` — entity behavior and gameplay logic
@@ -36,6 +36,8 @@ The automatic first-spawn check is implemented with a Behavior Pack tick functio
 - [x] Context face reaction for fire and low-health states (needs in-game tuning)
 - [x] Contextual neutral, curious, happy and alert expression states (needs in-game visual tuning)
 - [x] Greeting wave while moving with the owner (needs in-game animation tuning)
+- [x] Surprised expression for abrupt target shifts and subtle bonded idle motion (needs in-game tuning)
+- [x] Flower attraction added alongside cookie taming (needs in-game AI testing)
 - [ ] Full expression states and reliable independent eye tracking
 - [x] Target-aware pupil dilation: pupils widen with larger gaze angles (needs in-game visual tuning)
 - [x] Mob awareness: gaze targets the broad `mob` family; hostile monsters and creepers trigger avoidance (needs in-game AI testing)
