@@ -17,7 +17,9 @@
       ],
       "animations": {
         "idle": "animation.miku.idle",
-        "walk": "animation.miku.walk"
+        "walk": "animation.miku.walk",
+        "eye_track": "animation.miku.eye_track",
+        "blink": "animation.miku.blink"
       },
       "scripts": {
         "animate": [
@@ -26,7 +28,9 @@
           },
           {
             "walk": "query.modified_move_speed >= 0.01"
-          }
+          },
+          "eye_track",
+          "blink"
         ]
       }
     }
