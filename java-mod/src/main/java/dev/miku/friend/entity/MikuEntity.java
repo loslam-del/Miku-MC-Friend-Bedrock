@@ -70,6 +70,7 @@ public class MikuEntity extends MobEntity {
 
     public UUID getCompanionOwner() { return companionOwner; }
     public void setCompanionOwner(UUID owner) { this.companionOwner = owner; }
+    public void setCompanionOwner(UUID owner) { this.companionOwner = owner; }
     public MikuMemory getMemory() { return memory; }
     public MikuPerception getPerception() { return perception; }
     public String getMood() { return mood; }
