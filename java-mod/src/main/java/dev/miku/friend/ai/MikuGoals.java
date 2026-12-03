@@ -3,6 +3,7 @@ package dev.miku.friend.ai;
 import dev.miku.friend.entity.MikuEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.EnumSet;
@@ -19,7 +20,7 @@ public final class MikuGoals {
         }
         @Override public boolean canStart() {
             if (miku.getCompanionOwner()==null) return false;
-            owner=miku.getWorld().getPlayerByUuid(miku.getCompanionOwner());
+            owner=miku.getWorld() instanceof ServerWorld sw ? sw.getPlayerByUuid(miku.getCompanionOwner()) : null;
             return owner!=null && owner.isAlive() && miku.squaredDistanceTo(owner)>minDistance*minDistance;
         }
         @Override public boolean shouldContinue() { return owner!=null && owner.isAlive() && miku.squaredDistanceTo(owner)>minDistance*minDistance; }
