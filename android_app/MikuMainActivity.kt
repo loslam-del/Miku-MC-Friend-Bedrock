@@ -94,7 +94,9 @@ class MainActivity : AppCompatActivity() {
                 engine.state.first { it is InferenceEngine.State.Initialized }
                 engineInitialized = true
                 withContext(Dispatchers.Main) {
-                    modelStatus.text = "МИКУ • Движок готов\nВыбери GGUF-модель. Файл останется на устройстве."
+                    if (bridgeServer?.isRunning() != true) {
+                        modelStatus.text = "МИКУ • Движок готов\nВыбери GGUF-модель. Нажми сюда для моста Minecraft."
+                    }
                 }
             } catch (error: Exception) {
                 engineInitError = error.message ?: "ошибка инициализации"
@@ -195,7 +197,7 @@ class MainActivity : AppCompatActivity() {
                 loadedModelPath = modelFile.absolutePath
                 modelReady = true
                 modelStatus.text = "МИКУ • На связи офлайн\nМодель: " + modelFile.name +
-                    "\nДолгое нажатие здесь — очистить память."
+                    if (bridgeServer?.isRunning() == true) "\n$bridgeStatus" else "\nНажми сюда для моста Minecraft."
                 input.hint = "Напиши Мику…"
                 input.isEnabled = true
                 actionButton.setImageResource(R.drawable.outline_send_24)
@@ -307,8 +309,8 @@ class MainActivity : AppCompatActivity() {
             Ты можешь задавать уместные вопросы, замечать детали и проявлять инициативу.
             Не выдумывай события, которых игрок не рассказывал. Если чего-то не помнишь —
             честно скажи об этом и уточни. Отношения с игроком — дружеские, без романтических
-            заявлений, ревности или давления. Не утверждай, что видишь Minecraft или управляешь
-            игровым персонажем: сейчас это отдельный чат, не подключённый к миру игры.
+            заявлений, ревности или давления. Если приложение передаёт тебе игровые события
+            Minecraft, используй только переданные факты и не выдумывай другие события.
 
             Воспоминания из прошлых разговоров:
             ${memory.ifBlank { "Пока нет сохранённых разговоров." }}
