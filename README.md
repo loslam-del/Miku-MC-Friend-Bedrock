@@ -32,9 +32,12 @@ The automatic first-spawn check is implemented with a Behavior Pack tick functio
 - [ ] Verify pack import and automatic spawn in Minecraft Bedrock 1.21.114.01
 - [ ] Replace placeholder appearance with the finished Miku model/texture
 - [x] First independent eye/pupil/eyelid/brow rig and blink/gaze animation pass (needs in-game visual tuning)
+- [x] Head and pupil gaze tracking with separate movement layers (needs in-game tuning)
+- [x] Context face reaction for fire and low-health states (needs in-game tuning)
 - [ ] Full expression states and reliable independent eye tracking
 - [x] Target-aware pupil dilation: pupils widen as the current gaze target approaches (needs in-game visual tuning)
-- [x] Basic mob awareness: gaze can select nearby mob-family entities; Miku also avoids hostile monsters (needs in-game AI testing)
+- [x] Mob awareness: gaze targets monsters, animals, villagers, golems and water-family mobs; hostile monsters trigger avoidance (needs in-game AI testing)
+- [x] Panic movement after taking damage (needs in-game AI testing)
 - [ ] Stay/return commands and reliable companion modes
 - [ ] Contextual dialogue and reactions (greeting, gifts, danger, weather, sleep, discoveries)
 - [ ] Persistent memory and bounded world tasks
