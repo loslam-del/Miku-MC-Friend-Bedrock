@@ -5,11 +5,13 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import dev.miku.friend.animation.MikuFaceController;
 
 public final class MikuModel extends EntityModel<MikuEntity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Identifier.of("miku_friend", "miku"), "main");
     private final ModelPart head, body, leftArm, rightArm, leftLeg, rightLeg;
     private final ModelPart leftEye, rightEye, leftPupil, rightPupil, leftPupilWide, rightPupilWide;
+    private final MikuFaceController face = new MikuFaceController();
     private final ModelPart leftBrow, rightBrow, mouth, closedLeft, closedRight, hairTop, hairLeft, hairRight;
 
     public MikuModel(ModelPart root) {
@@ -71,11 +73,13 @@ public final class MikuModel extends EntityModel<MikuEntity> {
             var target=entity.getPerception().focus();
             double dx=target.getX()-entity.getX(), dz=target.getZ()-entity.getZ();
             float relativeYaw=MathHelper.wrapDegrees((float)(Math.toDegrees(Math.atan2(dz,dx))-90)-entity.getYaw());
-            float eyeX=MathHelper.clamp(relativeYaw/55f,-.35f,.35f);
-            leftPupil.pivotX+=eyeX; rightPupil.pivotX+=eyeX;
-            float eyeY=MathHelper.clamp((float)(entity.getY()+1.35-target.getEyeY())*.12f,-.25f,.25f);
-            leftPupil.pivotY=leftPupilWide.pivotY=-3.2f+eyeY;
-            rightPupil.pivotY=rightPupilWide.pivotY=-3.2f+eyeY;
+            float targetX=MathHelper.clamp(relativeYaw/55f,-.35f,.35f);
+            float targetY=MathHelper.clamp((float)(entity.getY()+1.35-target.getEyeY())*.12f,-.25f,.25f);
+            face.tick(targetX,targetY,dilated,entity.getMood().equals("happy"));
+            leftPupil.pivotX=leftPupilWide.pivotX=-2.0f+face.gazeX();
+            rightPupil.pivotX=rightPupilWide.pivotX=2.0f+face.gazeX();
+            leftPupil.pivotY=leftPupilWide.pivotY=-3.2f+face.gazeY();
+            rightPupil.pivotY=rightPupilWide.pivotY=-3.2f+face.gazeY();
         }
     }
 }
