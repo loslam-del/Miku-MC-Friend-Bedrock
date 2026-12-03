@@ -109,16 +109,24 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         hairLeft.roll = 0.035f + head.roll * 0.25f;
         hairRight.roll = -0.035f + head.roll * 0.25f;
 
-        float targetX = 0.0f;
-        float targetY = 0.0f;
+        // Eye aim is calculated in head-local space: the head can turn toward a target
+        // while the pupils continue to make their own smaller corrective movement.
+        float targetX = MathHelper.sin(animationProgress * 0.027f) * 0.10f;
+        float targetY = MathHelper.cos(animationProgress * 0.019f) * 0.06f;
         if (entity.getPerception().focus() != null && entity.getPerception().focus().isAlive()) {
             var target = entity.getPerception().focus();
             double dx = target.getX() - entity.getX();
             double dz = target.getZ() - entity.getZ();
-            float relativeYaw = MathHelper.wrapDegrees(
-                    (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0) - entity.getYaw());
-            targetX = MathHelper.clamp(relativeYaw / 55.0f, -0.38f, 0.38f);
-            targetY = MathHelper.clamp((float) (entity.getY() + 1.35 - target.getEyeY()) * 0.12f, -0.25f, 0.25f);
+            double dy = target.getEyeY() - (entity.getY() + 1.35);
+            double horizontal = Math.sqrt(dx * dx + dz * dz);
+
+            float worldYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+            float localYaw = MathHelper.wrapDegrees(worldYaw - entity.getYaw() - headYaw);
+            float worldPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.max(0.001, horizontal)));
+            float localPitch = MathHelper.wrapDegrees(worldPitch - headPitch);
+
+            targetX = MathHelper.clamp(localYaw / 38.0f, -0.85f, 0.85f);
+            targetY = MathHelper.clamp(localPitch / 28.0f, -0.60f, 0.60f);
         }
 
         face.tick(targetX, targetY, startled, relaxed, animationProgress, entity.getId());
@@ -126,12 +134,13 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         leftEye.visible = rightEye.visible = !blink;
         closedLeft.visible = closedRight.visible = blink;
 
+        // Both normal and expanded pupil meshes share the same eye-local gaze offset.
         leftPupil.pivotX = leftPupilWide.pivotX = face.gazeX();
         rightPupil.pivotX = rightPupilWide.pivotX = face.gazeX();
         leftPupil.pivotY = leftPupilWide.pivotY = face.gazeY();
         rightPupil.pivotY = rightPupilWide.pivotY = face.gazeY();
 
-        boolean pupilsExpanded = face.pupilScale() > 1.12f;
+        boolean pupilsExpanded = face.pupilScale() > 1.16f;
         leftPupil.visible = rightPupil.visible = !blink && !pupilsExpanded;
         leftPupilWide.visible = rightPupilWide.visible = !blink && pupilsExpanded;
     }

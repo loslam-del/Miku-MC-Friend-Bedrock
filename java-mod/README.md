@@ -33,7 +33,7 @@ GitHub Actions builds the project and uploads the resulting JAR as an artifact w
 
 ## Validation status
 
-This is an active development build, not a finished release. CI has reached Java compilation and exposed model API mismatches; those are being corrected before a playable JAR can be called complete. A successful compile alone will not count as in-game testing.
+This is an active development build, not a finished release. The previous Java-mod commit compiled successfully in CI. The face-rig changes in the current commit must pass CI again and then be checked in Minecraft Java 1.21.1.
 
 ## License note
 
