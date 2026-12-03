@@ -33,7 +33,8 @@ The automatic first-spawn check is implemented with a Behavior Pack tick functio
 - [ ] Replace placeholder appearance with the finished Miku model/texture
 - [x] First independent eye/pupil/eyelid/brow rig and blink/gaze animation pass (needs in-game visual tuning)
 - [ ] Full expression states and reliable independent eye tracking
-- [x] Basic hostile-mob awareness: look toward monsters and avoid nearby monsters (needs in-game AI testing)
+- [x] Target-aware pupil dilation: pupils widen as the current gaze target approaches (needs in-game visual tuning)
+- [x] Basic mob awareness: gaze can select nearby mob-family entities; Miku also avoids hostile monsters (needs in-game AI testing)
 - [ ] Stay/return commands and reliable companion modes
 - [ ] Contextual dialogue and reactions (greeting, gifts, danger, weather, sleep, discoveries)
 - [ ] Persistent memory and bounded world tasks
