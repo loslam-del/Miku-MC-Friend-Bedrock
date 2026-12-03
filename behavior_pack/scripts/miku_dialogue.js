@@ -196,6 +196,11 @@ const INTENTS = [
   ["mobs", [/\bзомб/i, /\bкрипер/i, /\bскелет/i, /\bпаук/i, /\bмоб\b/i, /\bмонстр/i, /\bживотн/i]],
   ["food", [/\bеда\b/i, /\bголод/i, /\bпоесть\b/i, /\bпокуш/i, /\bяблок/i]],
   ["favorite", [/\bлюбишь\b/i, /\bлюбимое\b/i, /\bчто тебе нравится\b/i, /\bпредпочитаешь\b/i]],
+  ["help", [/\bпомощь\b/i, /\bчто ты умеешь\b/i, /\bкак с тобой говорить\b/i, /\bкоманды\b/i]],
+  ["remember", [/\bзапомни\b/i, /\bзапиши\b/i, /\bпомни на будущее\b/i]],
+  ["memory", [/\bчто ты помнишь\b/i, /\bчто помнишь обо мне\b/i, /\bвспомни\b/i, /\bнаши воспоминания\b/i]],
+  ["player", [/\bчто думаешь обо мне\b/i, /\bкакой я\b/i, /\bтвоё мнение обо мне\b/i]],
+  ["opinion", [/\bчто думаешь о\b/i, /\bтвоё мнение о\b/i, /\bкак считаешь\b/i, /\bчто скажешь про\b/i]],
   ["friendship", [/\bдруг\b/i, /\bдруж/i, /\bмы команда\b/i, /\bдоверяешь\b/i]],
   ["name", [/\bкак тебя зовут\b/i, /\bтвоё имя\b/i, /\bимя\b/i]]
 ];
@@ -293,7 +298,7 @@ function composeReply(player, message, memory) {
   let reply = pick(BANKS[intent] || BANKS.unknown, memory, intent);
 
   if (intent === "remember") {
-    const note = message.replace(/.*?\\b(?:запомни|запиши|помни на будущее)\\b\\s*(?:что)?\\s*/i, "").trim();
+    const note = message.replace(/.*?\b(?:запомни|запиши|помни на будущее)\b\s*(?:что)?\s*/i, "").trim();
     if (note.length >= 3) {
       memory.facts.push({ kind: "player_note", text: note.slice(0, 180), tick: system.currentTick });
       reply = pick(BANKS.remember, memory, intent);
@@ -308,7 +313,7 @@ function composeReply(player, message, memory) {
     if (notes.length || events.length) {
       const noteText = notes.map(fact => "«" + fact.text + "»").join("; ");
       const eventText = events.map(fact => fact.topic || fact.event).join(", ");
-      reply = "Из наших заметок я помню: " + [noteText, eventText].filter(Boolean).join(". Ещё будем что-нибудь записывать?";
+      reply = "Из наших заметок я помню: " + [noteText, eventText].filter(Boolean).join(". ") + ". Ещё будем что-нибудь записывать?";
     } else {
       reply = "Пока у меня мало сохранённых воспоминаний. Можешь сказать «Мику, запомни, что ...», и я добавлю заметку.";
     }
