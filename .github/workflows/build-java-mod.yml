@@ -25,3 +25,9 @@ jobs:
         with:
           gradle-version: '8.10.2'
       - run: gradle build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miku-friend-java-1.21.1
+          path: java-mod/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
