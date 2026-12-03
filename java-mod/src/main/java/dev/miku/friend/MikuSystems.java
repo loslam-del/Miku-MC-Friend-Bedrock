@@ -40,6 +40,32 @@ public final class MikuSystems {
                     context.getSource().sendFeedback(() -> Text.literal("§dМику: §f"+answer),false);
                     return 1;
                 })))
+                .then(literal("diary").executes(context -> {
+                    ServerPlayerEntity player=context.getSource().getPlayerOrThrow();
+                    MikuEntity miku=player.getServerWorld().getEntitiesByClass(MikuEntity.class,player.getBoundingBox().expand(32.0),e->true)
+                            .stream().findFirst().orElse(null);
+                    if(miku==null){
+                        context.getSource().sendFeedback(() -> Text.literal("Рядом нет Мику."),false);
+                        return 0;
+                    }
+                    context.getSource().sendFeedback(() -> Text.literal("§dДневник Мику:"),false);
+                    for(String entry:miku.getDiary().entries()){
+                        context.getSource().sendFeedback(() -> Text.literal("§7• "+entry),false);
+                    }
+                    return 1;
+                }))
+                .then(literal("status").executes(context -> {
+                    ServerPlayerEntity player=context.getSource().getPlayerOrThrow();
+                    MikuEntity miku=player.getServerWorld().getEntitiesByClass(MikuEntity.class,player.getBoundingBox().expand(32.0),e->true)
+                            .stream().findFirst().orElse(null);
+                    if(miku==null){
+                        context.getSource().sendFeedback(() -> Text.literal("Рядом нет Мику."),false);
+                        return 0;
+                    }
+                    String status="Настроение: "+miku.getMood()+" | Связь: "+miku.getMemory().bond()+"/100 | Ситуация: "+miku.getPerception().situation();
+                    context.getSource().sendFeedback(() -> Text.literal("§dМику: §f"+status),false);
+                    return 1;
+                }))
             )
         );
         ServerTickEvents.END_WORLD_TICK.register(world -> {
