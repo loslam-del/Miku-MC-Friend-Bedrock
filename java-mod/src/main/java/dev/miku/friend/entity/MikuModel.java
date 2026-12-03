@@ -69,17 +69,21 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         mouth.yaw=entity.getMood().equals("happy")?0.12f:0;
         leftPupil.pivotX=leftPupilWide.pivotX=-2.0f;
         rightPupil.pivotX=rightPupilWide.pivotX=2.0f;
+        float targetX=0.0f, targetY=0.0f;
         if(entity.getPerception().focus()!=null) {
             var target=entity.getPerception().focus();
             double dx=target.getX()-entity.getX(), dz=target.getZ()-entity.getZ();
             float relativeYaw=MathHelper.wrapDegrees((float)(Math.toDegrees(Math.atan2(dz,dx))-90)-entity.getYaw());
-            float targetX=MathHelper.clamp(relativeYaw/55f,-.35f,.35f);
-            float targetY=MathHelper.clamp((float)(entity.getY()+1.35-target.getEyeY())*.12f,-.25f,.25f);
-            face.tick(targetX,targetY,dilated,entity.getMood().equals("happy"));
-            leftPupil.pivotX=leftPupilWide.pivotX=-2.0f+face.gazeX();
-            rightPupil.pivotX=rightPupilWide.pivotX=2.0f+face.gazeX();
-            leftPupil.pivotY=leftPupilWide.pivotY=-3.2f+face.gazeY();
-            rightPupil.pivotY=rightPupilWide.pivotY=-3.2f+face.gazeY();
+            targetX=MathHelper.clamp(relativeYaw/55f,-.35f,.35f);
+            targetY=MathHelper.clamp((float)(entity.getY()+1.35-target.getEyeY())*.12f,-.25f,.25f);
         }
+        face.tick(targetX,targetY,dilated,entity.getMood().equals("happy"));
+        leftPupil.pivotX=leftPupilWide.pivotX=-2.0f+face.gazeX();
+        rightPupil.pivotX=rightPupilWide.pivotX=2.0f+face.gazeX();
+        leftPupil.pivotY=leftPupilWide.pivotY=-3.2f+face.gazeY();
+        rightPupil.pivotY=rightPupilWide.pivotY=-3.2f+face.gazeY();
+        float pupilScale=face.pupilScale();
+        leftPupil.scaleX=rightPupil.scaleX=leftPupilWide.scaleX=rightPupilWide.scaleX=pupilScale;
+        leftPupil.scaleY=rightPupil.scaleY=leftPupilWide.scaleY=rightPupilWide.scaleY=pupilScale;
     }
 }
