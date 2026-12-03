@@ -126,10 +126,10 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         leftEye.visible = rightEye.visible = !blink;
         closedLeft.visible = closedRight.visible = blink;
 
-        leftPupil.pivotX = leftPupilWide.pivotX = -2.0f + face.gazeX();
-        rightPupil.pivotX = rightPupilWide.pivotX = 2.0f + face.gazeX();
-        leftPupil.pivotY = leftPupilWide.pivotY = -3.2f + face.gazeY();
-        rightPupil.pivotY = rightPupilWide.pivotY = -3.2f + face.gazeY();
+        leftPupil.pivotX = leftPupilWide.pivotX = face.gazeX();
+        rightPupil.pivotX = rightPupilWide.pivotX = face.gazeX();
+        leftPupil.pivotY = leftPupilWide.pivotY = face.gazeY();
+        rightPupil.pivotY = rightPupilWide.pivotY = face.gazeY();
 
         boolean pupilsExpanded = face.pupilScale() > 1.12f;
         leftPupil.visible = rightPupil.visible = !blink && !pupilsExpanded;

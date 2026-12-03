@@ -15,7 +15,14 @@ public final class MikuPerception {
     public void tick(MikuEntity miku, World world) {
         if(scanCooldown-->0)return; scanCooldown=8;
         List<LivingEntity> nearby=world.getEntitiesByClass(LivingEntity.class,miku.getBoundingBox().expand(12),e->e.isAlive()&&e!=miku);
-        focus=nearby.stream().min(Comparator.comparingDouble(miku::squaredDistanceTo)).orElse(null);
+        PlayerEntity owner = nearby.stream()
+                .filter(e -> e instanceof PlayerEntity player
+                        && miku.getCompanionOwner() != null
+                        && player.getUuid().equals(miku.getCompanionOwner()))
+                .map(e -> (PlayerEntity) e)
+                .findFirst().orElse(null);
+        focus = owner != null ? owner
+                : nearby.stream().min(Comparator.comparingDouble(miku::squaredDistanceTo)).orElse(null);
         boolean threat=nearby.stream().anyMatch(e->e instanceof HostileEntity && e.squaredDistanceTo(miku)<100);
         if(threat){situation="alert";miku.setMood("worried",100);}
         else if(focus instanceof PlayerEntity){situation="social";}
