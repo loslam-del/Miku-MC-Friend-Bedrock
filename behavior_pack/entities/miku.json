@@ -73,7 +73,13 @@
       "minecraft:behavior.look_at_player": {
         "priority": 1,
         "look_distance": 12,
-        "probability": 1
+        "probability": 1,
+        "look_time": {
+          "min": 2,
+          "max": 4
+        },
+        "angle_of_view_horizontal": 360,
+        "angle_of_view_vertical": 180
       },
       "minecraft:behavior.random_look_around": {
         "priority": 7
@@ -81,6 +87,22 @@
       "minecraft:behavior.random_stroll": {
         "priority": 8,
         "speed_multiplier": 1
+      },
+      "minecraft:behavior.look_at_entity": {
+        "priority": 3,
+        "look_distance": 10,
+        "probability": 1,
+        "look_time": {
+          "min": 2,
+          "max": 4
+        },
+        "angle_of_view_horizontal": 360,
+        "angle_of_view_vertical": 180,
+        "filters": {
+          "test": "is_family",
+          "subject": "other",
+          "value": "mob"
+        }
       }
     },
     "events": {
