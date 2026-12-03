@@ -2,6 +2,7 @@ package dev.miku.friend.entity;
 
 import dev.miku.friend.MikuFriendMod;
 import dev.miku.friend.ai.MikuGoals;
+import dev.miku.friend.ai.MikuTaskPlanner;
 import dev.miku.friend.data.MikuMemory;
 import dev.miku.friend.dialogue.MikuDialogue;
 import dev.miku.friend.perception.MikuPerception;
@@ -24,6 +25,7 @@ import java.util.UUID;
 public class MikuEntity extends MobEntity {
     private final MikuMemory memory = new MikuMemory();
     private final MikuPerception perception = new MikuPerception();
+    private final MikuTaskPlanner taskPlanner = new MikuTaskPlanner();
     private UUID companionOwner;
     private int moodTicks;
     private String mood = "curious";
@@ -44,6 +46,7 @@ public class MikuEntity extends MobEntity {
     @Override public void tick() {
         super.tick();
         perception.tick(this, getWorld());
+        taskPlanner.tick(this);
         if (!getWorld().isClient) {
             if (moodTicks > 0) moodTicks--;
             else if (!"curious".equals(mood)) mood = "curious";
@@ -73,6 +76,7 @@ public class MikuEntity extends MobEntity {
     public void setCompanionOwner(UUID owner) { this.companionOwner = owner; }
     public MikuMemory getMemory() { return memory; }
     public MikuPerception getPerception() { return perception; }
+    public MikuTaskPlanner getTaskPlanner() { return taskPlanner; }
     public String getMood() { return mood; }
     public void setMood(String mood, int ticks) { this.mood = mood; this.moodTicks = ticks; }
 
