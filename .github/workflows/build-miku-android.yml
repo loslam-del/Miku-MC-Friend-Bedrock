@@ -35,6 +35,14 @@ jobs:
           git -C /tmp/llama.cpp checkout 75d911fff3e880fda4d5eadb3bba22bcebbb7293
           mkdir -p /tmp/llama.cpp/examples/llama.android/app/src/main/java/com/example/llama
           cp android_app/MikuMainActivity.kt /tmp/llama.cpp/examples/llama.android/app/src/main/java/com/example/llama/MainActivity.kt
+          cp android_app/BedrockBridgeServer.kt /tmp/llama.cpp/examples/llama.android/app/src/main/java/com/example/llama/BedrockBridgeServer.kt
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("/tmp/llama.cpp/examples/llama.android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          text = text.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\\n    <uses-permission android:name="android.permission.INTERNET" />')
+          manifest.write_text(text)
+          PY
           sed -i 's/AI Chat basic sample/Miku Local/' /tmp/llama.cpp/examples/llama.android/app/src/main/res/values/strings.xml
 
       - name: Install Android build components
