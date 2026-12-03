@@ -29,6 +29,7 @@ public class MikuEntity extends MobEntity {
     private UUID companionOwner;
     private int moodTicks;
     private String mood = "curious";
+    private boolean staying;
 
     public MikuEntity(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
@@ -56,6 +57,13 @@ public class MikuEntity extends MobEntity {
     @Override public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack held = player.getStackInHand(hand);
         boolean isOwner = companionOwner != null && companionOwner.equals(player.getUuid());
+        if (isOwner && player.isSneaking() && held.isEmpty()) {
+            staying = !staying;
+            getNavigation().stop();
+            setMood(staying ? "calm" : "happy", 100);
+            player.sendMessage(Text.literal(staying ? "§dМику: §fХорошо, я подожду здесь." : "§dМику: §fЛадно, снова иду с тобой!"), false);
+            return ActionResult.SUCCESS;
+        }
         if (held.isOf(Items.COOKIE) && companionOwner == null) {
             if (!player.getAbilities().creativeMode) held.decrement(1);
             companionOwner = player.getUuid();
@@ -108,12 +116,14 @@ public class MikuEntity extends MobEntity {
     public MikuPerception getPerception() { return perception; }
     public MikuTaskPlanner getTaskPlanner() { return taskPlanner; }
     public String getMood() { return mood; }
+    public boolean isStaying() { return staying; }
     public void setMood(String mood, int ticks) { this.mood = mood; this.moodTicks = ticks; }
 
     @Override public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         if (companionOwner != null) nbt.putUuid("MikuOwner", companionOwner);
         nbt.putString("MikuMood", mood);
+        nbt.putBoolean("MikuStaying", staying);
         memory.writeNbt(nbt);
     }
 
@@ -122,6 +132,7 @@ public class MikuEntity extends MobEntity {
         companionOwner = nbt.containsUuid("MikuOwner") ? nbt.getUuid("MikuOwner") : null;
         mood = nbt.getString("MikuMood");
         if (mood.isBlank()) mood = "curious";
+        staying = nbt.getBoolean("MikuStaying");
         memory.readNbt(nbt);
     }
 }
