@@ -315,7 +315,7 @@ function sendMiku(player, line, mood = "curious") {
 }
 
 function handleChat(player, message) {
-  if (!player || !player.isValid()) return;
+  if (!player || !player.isValid) return;
   const now = system.currentTick;
   const last = runtime.lastChat.get(player.id) || 0;
   if (now - last < CHAT_COOLDOWN) {
@@ -331,7 +331,7 @@ function handleChat(player, message) {
 }
 
 function eventLine(player, eventId, bankKey, mood = "curious") {
-  if (!player || !player.isValid()) return;
+  if (!player || !player.isValid) return;
   const key = player.id + ":" + eventId;
   const now = system.currentTick;
   const last = runtime.lastEvent.get(key) || 0;
@@ -349,11 +349,8 @@ function eventLine(player, eventId, bankKey, mood = "curious") {
 
 function nearbyPlayers(entity, radius = 18) {
   try {
-    return world.getPlayers({
-      location: entity.location,
-      maxDistance: radius,
-      dimension: entity.dimension
-    });
+    return world.getPlayers({ location: entity.location, maxDistance: radius })
+      .filter(player => player.dimension.id === entity.dimension.id);
   } catch {
     try {
       return world.getPlayers().filter(player =>
@@ -427,7 +424,7 @@ try {
     if (!event.initialSpawn) return;
     const player = event.player;
     system.runTimeout(() => {
-      if (player && player.isValid() && findMiku(player, 32)) {
+      if (player && player.isValid && findMiku(player, 32)) {
         eventLine(player, "world_join", "greeting", "cheerful");
       }
     }, 80);
