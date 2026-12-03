@@ -51,3 +51,7 @@ The automatic first-spawn check is implemented with a Behavior Pack tick functio
 - Keep the Bedrock implementation independent; use the reference analysis for feature planning, not copied Java code or assets.
 - Do not mark a feature as working until it has been tested in the target Minecraft version.
 - See [REFERENCE_ANALYSIS.md](REFERENCE_ANALYSIS.md) for the inspected feature inventory and implementation plan.
+
+## Local AI companion
+- A 4B-class offline model is the selected target; Android inference and the game bridge are not yet implemented.
+- See [AI integration plan](ai/README.md), [Miku personality dossier](ai/personality/MIKU_PERSONA_RU.md), and [original contextual dialogue seeds](ai/dialogues/seed_dialogues_ru.json).
