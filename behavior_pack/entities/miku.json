@@ -71,7 +71,7 @@
         ]
       },
       "minecraft:behavior.look_at_player": {
-        "priority": 1,
+        "priority": 3,
         "look_distance": 12,
         "probability": 1,
         "angle_of_view_horizontal": 360,
@@ -87,18 +87,33 @@
         "speed_multiplier": 1
       },
       "minecraft:behavior.look_at_entity": {
-        "priority": 3,
-        "look_distance": 10,
+        "priority": 4,
+        "look_distance": 12,
         "probability": 1,
         "angle_of_view_horizontal": 360,
         "angle_of_view_vertical": 180,
         "filters": {
           "test": "is_family",
           "subject": "other",
-          "value": "mob"
+          "value": "monster"
         },
         "min_look_time": 2,
         "max_look_time": 4
+      },
+      "minecraft:behavior.avoid_mob_type": {
+        "priority": 2,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "monster"
+            },
+            "max_dist": 8
+          }
+        ],
+        "walk_speed_multiplier": 1.15,
+        "sprint_speed_multiplier": 1.35
       }
     },
     "events": {
