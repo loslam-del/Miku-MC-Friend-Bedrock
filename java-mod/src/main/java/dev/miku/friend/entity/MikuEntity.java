@@ -4,6 +4,7 @@ import dev.miku.friend.MikuFriendMod;
 import dev.miku.friend.ai.MikuGoals;
 import dev.miku.friend.ai.MikuTaskPlanner;
 import dev.miku.friend.data.MikuMemory;
+import dev.miku.friend.data.MikuDiary;
 import dev.miku.friend.dialogue.MikuDialogue;
 import dev.miku.friend.perception.MikuPerception;
 import net.minecraft.entity.EntityType;
@@ -24,6 +25,7 @@ import java.util.UUID;
 
 public class MikuEntity extends MobEntity {
     private final MikuMemory memory = new MikuMemory();
+    private final MikuDiary diary = new MikuDiary();
     private final MikuPerception perception = new MikuPerception();
     private final MikuTaskPlanner taskPlanner = new MikuTaskPlanner();
     private UUID companionOwner;
@@ -48,6 +50,16 @@ public class MikuEntity extends MobEntity {
         super.tick();
         perception.tick(this, getWorld());
         taskPlanner.tick(this);
+        if (!getWorld().isClient && age % 40 == 0) {
+            if (isOnFire()) {
+                setMood("scared", 100);
+                diary.add(getWorld().getTime(), "Мику испугалась огня");
+            } else if (getHealth() < getMaxHealth() * 0.35f) {
+                setMood("worried", 100);
+            } else if (getWorld().isRaining() && getWorld().isSkyVisible(getBlockPos())) {
+                setMood("thoughtful", 80);
+            }
+        }
         if (!getWorld().isClient) {
             if (moodTicks > 0) moodTicks--;
             else if (!"curious".equals(mood)) mood = "curious";
@@ -70,6 +82,7 @@ public class MikuEntity extends MobEntity {
             memory.remember("owner_name", player.getName().getString());
             memory.remember("bond_started", Long.toString(getWorld().getTime()));
             memory.strengthenBond();
+            diary.add(getWorld().getTime(), "Познакомилась с " + player.getName().getString());
             setMood("happy", 240);
             player.sendMessage(Text.literal("§dМику: §fТеперь я пойду с тобой!"), false);
             return ActionResult.SUCCESS;
@@ -80,6 +93,7 @@ public class MikuEntity extends MobEntity {
             if (!player.getAbilities().creativeMode) held.decrement(1);
             memory.strengthenBond();
             memory.remember("last_gift", held.getItem().toString());
+            diary.add(getWorld().getTime(), "Получила подарок: " + held.getName().getString());
             setMood("happy", 260);
             player.sendMessage(Text.literal("§dМику: §fСпасибо за цветочек! Я сохраню его в памяти."), false);
             return ActionResult.SUCCESS;
@@ -113,6 +127,7 @@ public class MikuEntity extends MobEntity {
     public UUID getCompanionOwner() { return companionOwner; }
     public void setCompanionOwner(UUID owner) { this.companionOwner = owner; }
     public MikuMemory getMemory() { return memory; }
+    public MikuDiary getDiary() { return diary; }
     public MikuPerception getPerception() { return perception; }
     public MikuTaskPlanner getTaskPlanner() { return taskPlanner; }
     public String getMood() { return mood; }
@@ -125,6 +140,7 @@ public class MikuEntity extends MobEntity {
         nbt.putString("MikuMood", mood);
         nbt.putBoolean("MikuStaying", staying);
         memory.writeNbt(nbt);
+        diary.writeNbt(nbt);
     }
 
     @Override public void readCustomDataFromNbt(NbtCompound nbt) {
@@ -134,5 +150,6 @@ public class MikuEntity extends MobEntity {
         if (mood.isBlank()) mood = "curious";
         staying = nbt.getBoolean("MikuStaying");
         memory.readNbt(nbt);
+        diary.readNbt(nbt);
     }
 }
