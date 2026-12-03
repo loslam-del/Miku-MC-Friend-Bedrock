@@ -14,7 +14,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -32,38 +31,57 @@ public class MikuEntity extends MobEntity {
     private int moodTicks;
     private String mood = "curious";
     private boolean staying;
+    private int lastThreatDiaryTick = -1000;
+    private boolean wasRaining;
 
     public MikuEntity(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
-        this.setCustomName(Text.literal("Мику"));
-        this.setCustomNameVisible(true);
+        setCustomName(Text.literal("Мику"));
+        setCustomNameVisible(true);
     }
 
     @Override protected void initGoals() {
-        this.goalSelector.add(1, new MikuGoals.StayNearOwnerGoal(this, 1.15, 3.0f, 18.0f));
-        this.goalSelector.add(2, new MikuGoals.WanderAndObserveGoal(this, 0.85));
-        this.goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 12.0f, 1.0f));
-        this.goalSelector.add(4, new LookAroundGoal(this));
+        goalSelector.add(0, new MikuGoals.AvoidThreatGoal(this));
+        goalSelector.add(1, new MikuGoals.StayNearOwnerGoal(this, 1.15, 3.0f, 18.0f));
+        goalSelector.add(2, new MikuGoals.WanderAndObserveGoal(this, 0.85));
+        goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 12.0f, 1.0f));
+        goalSelector.add(4, new LookAroundGoal(this));
     }
 
     @Override public void tick() {
         super.tick();
+        if (getWorld().isClient) return;
+
         perception.tick(this, getWorld());
         taskPlanner.tick(this);
-        if (!getWorld().isClient && age % 40 == 0) {
+
+        if (moodTicks > 0) moodTicks--;
+        else if (!"curious".equals(mood)) mood = "curious";
+
+        if (age % 40 == 0) {
             if (isOnFire()) {
                 setMood("scared", 100);
-                diary.add(getWorld().getTime(), "Мику испугалась огня");
+                recordEvent("Испугалась огня");
             } else if (getHealth() < getMaxHealth() * 0.35f) {
                 setMood("worried", 100);
             } else if (getWorld().isRaining() && getWorld().isSkyVisible(getBlockPos())) {
                 setMood("thoughtful", 80);
+                if (!wasRaining) recordEvent("Начался дождь");
+            }
+            if (wasRaining && !getWorld().isRaining()) recordEvent("Дождь закончился");
+            wasRaining = getWorld().isRaining();
+
+            if (perception.nearestThreat() != null && getWorld().getTime() - lastThreatDiaryTick > 200) {
+                recordEvent("Заметила опасного моба: " + perception.nearestThreat().getName().getString());
+                lastThreatDiaryTick = (int) getWorld().getTime();
             }
         }
-        if (!getWorld().isClient) {
-            if (moodTicks > 0) moodTicks--;
-            else if (!"curious".equals(mood)) mood = "curious";
-        }
+    }
+
+    private void recordEvent(String event) {
+        diary.add(getWorld().getTime(), event);
+        memory.noteTopic("world_event");
+        memory.remember("last_event", event);
     }
 
     @Override public ActionResult interactMob(PlayerEntity player, Hand hand) {
@@ -74,6 +92,7 @@ public class MikuEntity extends MobEntity {
             getNavigation().stop();
             setMood(staying ? "calm" : "happy", 100);
             player.sendMessage(Text.literal(staying ? "§dМику: §fХорошо, я подожду здесь." : "§dМику: §fЛадно, снова иду с тобой!"), false);
+            diary.add(getWorld().getTime(), staying ? "Попросили подождать" : "Снова отправилась вслед за хозяином");
             return ActionResult.SUCCESS;
         }
         if (held.isOf(Items.COOKIE) && companionOwner == null) {
@@ -99,16 +118,15 @@ public class MikuEntity extends MobEntity {
             return ActionResult.SUCCESS;
         }
         if (isOwner && held.isOf(Items.COMPASS)) {
-            String answer = getPerception().focus() == null
-                    ? "Пока ничего необычного вокруг не вижу."
-                    : "Я заметила рядом: " + getPerception().focus().getName().getString() + ".";
+            String answer = perception.focus() == null ? "Пока ничего необычного вокруг не вижу."
+                    : "Я заметила рядом: " + perception.focus().getName().getString() + ".";
             player.sendMessage(Text.literal("§dМику: §f" + answer), false);
             memory.noteTopic("observation");
             return ActionResult.SUCCESS;
         }
         if (isOwner && held.isOf(Items.CLOCK)) {
-            String time = getWorld().isDay() ? "Сейчас светло." : "Уже темнеет или наступила ночь.";
-            player.sendMessage(Text.literal("§dМику: §f" + time), false);
+            player.sendMessage(Text.literal("§dМику: §f" + (getWorld().isDay()
+                    ? "Сейчас светло." : "Уже темнеет или наступила ночь.")), false);
             memory.noteTopic("time");
             return ActionResult.SUCCESS;
         }
@@ -117,15 +135,14 @@ public class MikuEntity extends MobEntity {
             return ActionResult.SUCCESS;
         }
         if (isOwner) {
-            String reply = MikuDialogue.reply("привет", memory);
-            player.sendMessage(Text.literal("§dМику: §f" + reply), false);
+            player.sendMessage(Text.literal("§dМику: §f" + MikuDialogue.reply("привет", memory)), false);
             return ActionResult.SUCCESS;
         }
         return super.interactMob(player, hand);
     }
 
     public UUID getCompanionOwner() { return companionOwner; }
-    public void setCompanionOwner(UUID owner) { this.companionOwner = owner; }
+    public void setCompanionOwner(UUID owner) { companionOwner = owner; }
     public MikuMemory getMemory() { return memory; }
     public MikuDiary getDiary() { return diary; }
     public MikuPerception getPerception() { return perception; }
@@ -139,6 +156,7 @@ public class MikuEntity extends MobEntity {
         if (companionOwner != null) nbt.putUuid("MikuOwner", companionOwner);
         nbt.putString("MikuMood", mood);
         nbt.putBoolean("MikuStaying", staying);
+        nbt.putBoolean("MikuWasRaining", wasRaining);
         memory.writeNbt(nbt);
         diary.writeNbt(nbt);
     }
@@ -149,6 +167,7 @@ public class MikuEntity extends MobEntity {
         mood = nbt.getString("MikuMood");
         if (mood.isBlank()) mood = "curious";
         staying = nbt.getBoolean("MikuStaying");
+        wasRaining = nbt.getBoolean("MikuWasRaining");
         memory.readNbt(nbt);
         diary.readNbt(nbt);
     }

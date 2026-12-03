@@ -1,14 +1,72 @@
 package dev.miku.friend.ai;
 
 import dev.miku.friend.entity.MikuEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.Vec3d;
 
 import java.util.EnumSet;
 
 public final class MikuGoals {
     private MikuGoals() {}
+
+    /** Runs above following and wandering whenever a hostile mob gets close. */
+    public static final class AvoidThreatGoal extends Goal {
+        private final MikuEntity miku;
+        private LivingEntity threat;
+        private int repathDelay;
+
+        public AvoidThreatGoal(MikuEntity miku) {
+            this.miku = miku;
+            setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        }
+
+        @Override
+        public boolean canStart() {
+            threat = miku.getPerception().nearestThreat();
+            return threat != null && threat.isAlive()
+                    && miku.squaredDistanceTo(threat) < 100.0;
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return threat != null && threat.isAlive()
+                    && miku.getPerception().nearestThreat() != null
+                    && miku.squaredDistanceTo(threat) < 144.0;
+        }
+
+        @Override
+        public void start() {
+            repathDelay = 0;
+            miku.setMood("worried", 100);
+        }
+
+        @Override
+        public void stop() {
+            threat = null;
+            miku.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (threat == null) return;
+            miku.getLookControl().lookAt(threat, 35.0f, 35.0f);
+            if (repathDelay-- > 0 && !miku.getNavigation().isIdle()) return;
+            repathDelay = 12;
+
+            Vec3d away = miku.getPos().subtract(threat.getPos());
+            if (away.lengthSquared() < 0.0001) {
+                away = new Vec3d(miku.getRandom().nextDouble() - 0.5, 0,
+                        miku.getRandom().nextDouble() - 0.5);
+            }
+            away = away.normalize();
+            double x = miku.getX() + away.x * 8.0;
+            double z = miku.getZ() + away.z * 8.0;
+            miku.getNavigation().startMovingTo(x, miku.getY(), z, 1.18);
+        }
+    }
 
     public static final class StayNearOwnerGoal extends Goal {
         private final MikuEntity miku;
@@ -26,7 +84,8 @@ public final class MikuGoals {
 
         @Override
         public boolean canStart() {
-            if (miku.getCompanionOwner() == null || miku.isStaying()) return false;
+            if (miku.getCompanionOwner() == null || miku.isStaying()
+                    || miku.getPerception().nearestThreat() != null) return false;
             owner = miku.getWorld() instanceof ServerWorld world
                     ? world.getPlayerByUuid(miku.getCompanionOwner()) : null;
             return owner != null && owner.isAlive()
@@ -36,14 +95,13 @@ public final class MikuGoals {
         @Override
         public boolean shouldContinue() {
             return owner != null && owner.isAlive() && !miku.isStaying()
+                    && miku.getPerception().nearestThreat() == null
                     && miku.getCompanionOwner() != null
                     && miku.squaredDistanceTo(owner) > minDistance * minDistance;
         }
 
         @Override
-        public void start() {
-            repathDelay = 0;
-        }
+        public void start() { repathDelay = 0; }
 
         @Override
         public void stop() {
@@ -75,16 +133,16 @@ public final class MikuGoals {
 
         @Override
         public boolean canStart() {
-            return miku.getCompanionOwner() == null
-                    && !miku.isStaying()
-                    && miku.getNavigation().isIdle()
-                    && miku.getRandom().nextInt(80) == 0;
+            return miku.getCompanionOwner() == null && !miku.isStaying()
+                    && miku.getPerception().nearestThreat() == null
+                    && miku.getNavigation().isIdle() && miku.getRandom().nextInt(80) == 0;
         }
 
         @Override
         public boolean shouldContinue() {
             return duration-- > 0 && !miku.getNavigation().isIdle()
-                    && miku.getCompanionOwner() == null && !miku.isStaying();
+                    && miku.getCompanionOwner() == null && !miku.isStaying()
+                    && miku.getPerception().nearestThreat() == null;
         }
 
         @Override
@@ -92,14 +150,13 @@ public final class MikuGoals {
             duration = 60;
             double angle = miku.getRandom().nextDouble() * Math.PI * 2.0;
             double radius = 2.0 + miku.getRandom().nextDouble() * 4.0;
-            double x = miku.getX() + Math.cos(angle) * radius;
-            double z = miku.getZ() + Math.sin(angle) * radius;
-            miku.getNavigation().startMovingTo(x, miku.getY(), z, speed);
+            miku.getNavigation().startMovingTo(
+                    miku.getX() + Math.cos(angle) * radius,
+                    miku.getY(),
+                    miku.getZ() + Math.sin(angle) * radius, speed);
         }
 
         @Override
-        public void stop() {
-            miku.getNavigation().stop();
-        }
+        public void stop() { miku.getNavigation().stop(); }
     }
 }
