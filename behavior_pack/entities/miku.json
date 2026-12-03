@@ -88,17 +88,17 @@
       },
       "minecraft:behavior.look_at_entity": {
         "priority": 4,
-        "look_distance": 12,
+        "look_distance": 14,
         "probability": 1,
         "angle_of_view_horizontal": 360,
         "angle_of_view_vertical": 180,
         "filters": {
           "test": "is_family",
           "subject": "other",
-          "value": "monster"
+          "value": "mob"
         },
         "min_look_time": 2,
-        "max_look_time": 4
+        "max_look_time": 5
       },
       "minecraft:behavior.avoid_mob_type": {
         "priority": 2,
