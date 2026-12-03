@@ -47,6 +47,8 @@ class MainActivity : AppCompatActivity() {
     private var loadedModelPath: String? = null
     private var modelReady = false
     private var generationJob: Job? = null
+    @Volatile private var bridgeServer: BedrockBridgeServer? = null
+    @Volatile private var bridgeStatus = "Мост выключен"
     private val prefs by lazy { getSharedPreferences("miku_local_memory", MODE_PRIVATE) }
 
     private val chooseModel = registerForActivityResult(
@@ -67,10 +69,13 @@ class MainActivity : AppCompatActivity() {
         messagesView.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         messagesView.adapter = adapter
         restoreConversation()
-        modelStatus.text = "МИКУ • Локальный режим\nВыбери GGUF-модель, чтобы начать общение."
+        modelStatus.text = "МИКУ • Локальный режим\nНажми сюда, чтобы включить мост Minecraft.\nДолгое нажатие — очистить память."
         modelStatus.setOnLongClickListener {
             confirmClearMemory()
             true
+        }
+        modelStatus.setOnClickListener {
+            toggleBedrockBridge()
         }
 
         actionButton.setOnClickListener {
@@ -95,6 +100,77 @@ class MainActivity : AppCompatActivity() {
                 engineInitError = error.message ?: "ошибка инициализации"
                 withContext(Dispatchers.Main) {
                     showError("Не удалось запустить локальный движок: " + engineInitError)
+                }
+            }
+        }
+    }
+
+    private fun toggleBedrockBridge() {
+        val current = bridgeServer
+        if (current?.isRunning() == true) {
+            current.stop()
+            bridgeServer = null
+            bridgeStatus = "Мост выключен"
+            modelStatus.text = "МИКУ • Мост выключен\nНажми сюда, чтобы запустить. Долгое нажатие — очистить память."
+            return
+        }
+
+        val server = BedrockBridgeServer(
+            onStatus = { status ->
+                bridgeStatus = status
+                runOnUiThread {
+                    modelStatus.text = "МИКУ • $status\nНажми сюда, чтобы выключить мост.\nКоманда: /connect 127.0.0.1:6464"
+                }
+            },
+            onPlayerMessage = { sender, message ->
+                handleMinecraftMessage(sender, message)
+            }
+        )
+        bridgeServer = server
+        server.start()
+    }
+
+    private fun handleMinecraftMessage(sender: String, message: String) {
+        runOnUiThread {
+            messages.add(Message(UUID.randomUUID().toString(), "⛏ $sender в Minecraft: $message", true))
+            adapter.notifyItemInserted(messages.lastIndex)
+            messagesView.scrollToPosition(messages.lastIndex)
+            if (!modelReady) {
+                messages.add(Message(UUID.randomUUID().toString(), "Мику: мост работает, но для ответа загрузи GGUF-модель.", false))
+                adapter.notifyItemInserted(messages.lastIndex)
+                messagesView.scrollToPosition(messages.lastIndex)
+            }
+        }
+        if (!modelReady) return
+
+        lifecycleScope.launch(Dispatchers.Default) {
+            try {
+                val answer = StringBuilder()
+                engine.sendUserPrompt(
+                    "Игровое событие: игрок $sender написал в чат Minecraft: $message. Ответь ему коротко, естественно и по-русски. Это ответ для игрового чата.",
+                    predictLength = 128
+                ).collect { token -> answer.append(token) }
+
+                val clean = answer.toString().trim()
+                    .replace("\\", "/")
+                    .replace("\"", "'")
+                    .replace("\n", " ")
+                    .replace("\r", " ")
+                    .take(180)
+                if (clean.isNotBlank()) {
+                    val sent = bridgeServer?.sendCommand("say Мику: $clean") == true
+                    runOnUiThread {
+                        messages.add(Message(UUID.randomUUID().toString(), "Мику → Minecraft: $clean" +
+                            if (sent) "" else " (не удалось отправить в игру)", false))
+                        adapter.notifyItemInserted(messages.lastIndex)
+                        messagesView.scrollToPosition(messages.lastIndex)
+                    }
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    messages.add(Message(UUID.randomUUID().toString(), "Ошибка ответа Мику: ${error.message ?: "ошибка модели"}", false))
+                    adapter.notifyItemInserted(messages.lastIndex)
+                    messagesView.scrollToPosition(messages.lastIndex)
                 }
             }
         }
@@ -321,6 +397,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        bridgeServer?.stop()
+        bridgeServer = null
         if (engineInitialized) engine.destroy()
         super.onDestroy()
     }
