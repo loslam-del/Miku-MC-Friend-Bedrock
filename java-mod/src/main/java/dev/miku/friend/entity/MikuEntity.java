@@ -55,15 +55,46 @@ public class MikuEntity extends MobEntity {
 
     @Override public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack held = player.getStackInHand(hand);
+        boolean isOwner = companionOwner != null && companionOwner.equals(player.getUuid());
         if (held.isOf(Items.COOKIE) && companionOwner == null) {
             if (!player.getAbilities().creativeMode) held.decrement(1);
             companionOwner = player.getUuid();
             memory.remember("owner_name", player.getName().getString());
+            memory.remember("bond_started", Long.toString(getWorld().getTime()));
+            memory.strengthenBond();
             setMood("happy", 240);
             player.sendMessage(Text.literal("§dМику: §fТеперь я пойду с тобой!"), false);
             return ActionResult.SUCCESS;
         }
-        if (companionOwner != null && companionOwner.equals(player.getUuid())) {
+        if (isOwner && (held.isOf(Items.DANDELION) || held.isOf(Items.POPPY)
+                || held.isOf(Items.BLUE_ORCHID) || held.isOf(Items.ALLIUM)
+                || held.isOf(Items.AZURE_BLUET) || held.isOf(Items.SUNFLOWER))) {
+            if (!player.getAbilities().creativeMode) held.decrement(1);
+            memory.strengthenBond();
+            memory.remember("last_gift", held.getItem().toString());
+            setMood("happy", 260);
+            player.sendMessage(Text.literal("§dМику: §fСпасибо за цветочек! Я сохраню его в памяти."), false);
+            return ActionResult.SUCCESS;
+        }
+        if (isOwner && held.isOf(Items.COMPASS)) {
+            String answer = getPerception().focus() == null
+                    ? "Пока ничего необычного вокруг не вижу."
+                    : "Я заметила рядом: " + getPerception().focus().getName().getString() + ".";
+            player.sendMessage(Text.literal("§dМику: §f" + answer), false);
+            memory.noteTopic("observation");
+            return ActionResult.SUCCESS;
+        }
+        if (isOwner && held.isOf(Items.CLOCK)) {
+            String time = getWorld().isDay() ? "Сейчас светло." : "Уже темнеет или наступила ночь.";
+            player.sendMessage(Text.literal("§dМику: §f" + time), false);
+            memory.noteTopic("time");
+            return ActionResult.SUCCESS;
+        }
+        if (isOwner && held.isOf(Items.PAPER)) {
+            player.sendMessage(Text.literal("§dМику: §f" + MikuDialogue.reply("расскажи", memory)), false);
+            return ActionResult.SUCCESS;
+        }
+        if (isOwner) {
             String reply = MikuDialogue.reply("привет", memory);
             player.sendMessage(Text.literal("§dМику: §f" + reply), false);
             return ActionResult.SUCCESS;
@@ -72,7 +103,6 @@ public class MikuEntity extends MobEntity {
     }
 
     public UUID getCompanionOwner() { return companionOwner; }
-    public void setCompanionOwner(UUID owner) { this.companionOwner = owner; }
     public void setCompanionOwner(UUID owner) { this.companionOwner = owner; }
     public MikuMemory getMemory() { return memory; }
     public MikuPerception getPerception() { return perception; }
