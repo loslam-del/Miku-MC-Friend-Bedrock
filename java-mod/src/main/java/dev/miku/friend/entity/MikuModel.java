@@ -46,12 +46,12 @@ public final class MikuModel extends EntityModel<MikuEntity> {
     public static TexturedModelData getTexturedModelData() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        root.addChild("body", ModelPartBuilder.create().uv(0, 20).cuboid(-4, -6, -2, 8, 12, 4), ModelTransform.pivot(0, 12, 0));
+        root.addChild("body", ModelPartBuilder.create().uv(16, 16).cuboid(-4, -6, -2, 8, 12, 4), ModelTransform.pivot(0, 12, 0));
         root.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-4, -8, -4, 8, 8, 8), ModelTransform.pivot(0, 5, 0));
-        root.addChild("left_arm", ModelPartBuilder.create().uv(24, 20).cuboid(-1, -1, -1, 2, 10, 2), ModelTransform.pivot(5, 7, 0));
-        root.addChild("right_arm", ModelPartBuilder.create().uv(24, 20).cuboid(-1, -1, -1, 2, 10, 2), ModelTransform.pivot(-5, 7, 0));
-        root.addChild("left_leg", ModelPartBuilder.create().uv(32, 20).cuboid(-1, 0, -1, 3, 7, 3), ModelTransform.pivot(1, 18, 0));
-        root.addChild("right_leg", ModelPartBuilder.create().uv(32, 20).cuboid(-2, 0, -1, 3, 7, 3), ModelTransform.pivot(-1, 18, 0));
+        root.addChild("left_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-1, -1, -1, 2, 10, 2), ModelTransform.pivot(5, 7, 0));
+        root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-1, -1, -1, 2, 10, 2), ModelTransform.pivot(-5, 7, 0));
+        root.addChild("left_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1, 0, -1, 3, 7, 3), ModelTransform.pivot(1, 18, 0));
+        root.addChild("right_leg", ModelPartBuilder.create().uv(16, 48).cuboid(-2, 0, -1, 3, 7, 3), ModelTransform.pivot(-1, 18, 0));
 
         ModelPartData h = root.getChild("head");
         h.addChild("left_eye", ModelPartBuilder.create().uv(0, 40).cuboid(-3, -4, -4.2f, 2, 2, 1), ModelTransform.NONE);
