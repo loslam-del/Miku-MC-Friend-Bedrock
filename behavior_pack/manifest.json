@@ -1,0 +1,23 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Miku Companion - Behavior",
+    "description": "Behavior pack for the Miku companion prototype.",
+    "uuid": "4d16e2a8-88c7-4a56-a42f-0c6a9c1b1f01",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "4d16e2a8-88c7-4a56-a42f-0c6a9c1b1f02",
+      "version": [0, 1, 0]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "4d16e2a8-88c7-4a56-a42f-0c6a9c1b1f03",
+      "version": [0, 1, 0]
+    }
+  ]
+}
