@@ -7,7 +7,10 @@
   "authors": ["Project contributors"],
   "license": "All-Rights-Reserved",
   "environment": "*",
-  "entrypoints": { "main": ["dev.miku.friend.MikuFriendMod"] },
+  "entrypoints": {
+    "main": ["dev.miku.friend.MikuFriendMod"],
+    "client": ["dev.miku.friend.client.MikuFriendClient"]
+  },
   "depends": {
     "fabricloader": ">=0.16.5",
     "minecraft": "~1.21.1",
