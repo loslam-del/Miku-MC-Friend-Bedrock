@@ -93,9 +93,33 @@
         "angle_of_view_horizontal": 360,
         "angle_of_view_vertical": 180,
         "filters": {
-          "test": "is_family",
-          "subject": "other",
-          "value": "mob"
+          "any_of": [
+            {
+              "test": "is_family",
+              "subject": "other",
+              "value": "monster"
+            },
+            {
+              "test": "is_family",
+              "subject": "other",
+              "value": "animal"
+            },
+            {
+              "test": "is_family",
+              "subject": "other",
+              "value": "villager"
+            },
+            {
+              "test": "is_family",
+              "subject": "other",
+              "value": "golem"
+            },
+            {
+              "test": "is_family",
+              "subject": "other",
+              "value": "water"
+            }
+          ]
         },
         "min_look_time": 2,
         "max_look_time": 5
@@ -109,11 +133,15 @@
               "subject": "other",
               "value": "monster"
             },
-            "max_dist": 8
+            "max_dist": 10
           }
         ],
-        "walk_speed_multiplier": 1.15,
-        "sprint_speed_multiplier": 1.35
+        "walk_speed_multiplier": 1.25,
+        "sprint_speed_multiplier": 1.55
+      },
+      "minecraft:behavior.panic": {
+        "priority": 1,
+        "speed_multiplier": 1.35
       }
     },
     "events": {
