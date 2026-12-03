@@ -1,5 +1,6 @@
 package dev.miku.friend.entity;
 
+import dev.miku.friend.animation.MikuFaceController;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -8,8 +9,8 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import dev.miku.friend.animation.MikuFaceController;
 
+/** Animated Miku model: locomotion, breathing, emotional pose, gaze and facial expression. */
 public final class MikuModel extends EntityModel<MikuEntity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Identifier.of("miku_friend", "miku"), "main");
     private final ModelPart rootPart;
@@ -17,10 +18,12 @@ public final class MikuModel extends EntityModel<MikuEntity> {
     private final ModelPart leftEye, rightEye, leftPupil, rightPupil, leftPupilWide, rightPupilWide;
     private final MikuFaceController face = new MikuFaceController();
     private final ModelPart leftBrow, rightBrow, mouth, closedLeft, closedRight, hairTop, hairLeft, hairRight;
+    private float previousWalk;
+    private float idlePhase;
 
     public MikuModel(ModelPart root) {
         super(RenderLayer::getEntityCutoutNoCull);
-        this.rootPart = root;
+        rootPart = root;
         body = root.getChild("body");
         head = root.getChild("head");
         leftArm = root.getChild("left_arm");
@@ -78,39 +81,55 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         boolean happy = mood.equals("happy");
         boolean worried = mood.equals("worried") || mood.equals("scared");
         boolean curious = mood.equals("curious") || mood.equals("thoughtful");
-        boolean startled = entity.getPerception().situation().equals("alert") || worried;
+        boolean alert = entity.getPerception().situation().equals("alert") || worried;
         boolean relaxed = happy || mood.equals("calm");
-
-        float walk = Math.min(1.0f, limbDistance);
+        float walk = MathHelper.clamp(limbDistance, 0.0f, 1.0f);
         float walkCycle = limbAngle * 0.6662f;
-        float idle = MathHelper.sin(animationProgress * 0.08f);
+        float phase = animationProgress * 0.08f;
+        float breath = MathHelper.sin(phase);
+        float sway = MathHelper.sin(animationProgress * 0.045f);
+        float speed = MathHelper.clamp((float) entity.getVelocity().horizontalLength() * 5.0f, 0.0f, 1.0f);
+        float walkBlend = Math.max(walk, speed);
+        float emotionBounce = happy ? Math.abs(MathHelper.sin(animationProgress * 0.22f)) * 0.11f : 0.0f;
+        float recoil = alert ? MathHelper.sin(animationProgress * 0.18f) * 0.025f : 0.0f;
 
         head.yaw = headYaw * 0.017453292f;
-        head.pitch = headPitch * 0.017453292f + (happy ? -0.035f : worried ? 0.075f : 0.0f);
-        head.roll = (curious ? 0.10f : worried ? -0.07f : 0.0f) + idle * 0.012f;
+        head.pitch = headPitch * 0.017453292f + (happy ? -0.07f : worried ? 0.10f : curious ? -0.035f : 0.0f);
+        head.roll = (curious ? 0.13f : worried ? -0.09f : 0.0f) + sway * 0.018f;
+        head.pivotY = 5.0f - emotionBounce * 2.0f + breath * 0.035f;
 
-        body.pivotY = 12.0f + Math.abs(MathHelper.sin(walkCycle)) * walk * 0.35f + idle * 0.025f;
-        body.yaw = MathHelper.sin(animationProgress * 0.06f) * 0.018f;
-        leftLeg.pitch = MathHelper.cos(walkCycle) * 1.2f * walk;
-        rightLeg.pitch = MathHelper.cos(walkCycle + (float) Math.PI) * 1.2f * walk;
-        leftArm.pitch = MathHelper.cos(walkCycle + (float) Math.PI) * 0.45f * walk + idle * 0.025f;
-        rightArm.pitch = MathHelper.cos(walkCycle) * 0.45f * walk - idle * 0.025f;
-        leftArm.roll = -0.035f + (happy ? -0.08f : 0.0f);
-        rightArm.roll = 0.035f + (happy ? 0.08f : 0.0f);
+        body.pivotY = 12.0f + Math.abs(MathHelper.sin(walkCycle)) * walkBlend * 0.45f
+                - emotionBounce + breath * 0.045f;
+        body.yaw = MathHelper.sin(walkCycle) * walkBlend * 0.045f + sway * 0.012f;
+        body.pitch = alert ? -0.08f : happy ? -0.035f : 0.0f;
 
-        leftBrow.pitch = rightBrow.pitch = worried ? -0.20f : curious ? 0.10f : happy ? 0.035f : 0.0f;
-        leftBrow.roll = worried ? 0.08f : happy ? -0.035f : 0.0f;
-        rightBrow.roll = worried ? -0.08f : happy ? 0.035f : 0.0f;
-        mouth.pivotY = happy ? -1.95f : worried ? -1.35f : -1.7f;
-        mouth.pitch = happy ? 0.12f : worried ? -0.08f : curious ? 0.06f : 0.0f;
-        mouth.yaw = happy ? 0.10f : 0.0f;
+        leftLeg.pitch = MathHelper.cos(walkCycle) * 1.18f * walkBlend;
+        rightLeg.pitch = MathHelper.cos(walkCycle + (float) Math.PI) * 1.18f * walkBlend;
+        leftLeg.roll = MathHelper.sin(walkCycle) * 0.06f * walkBlend;
+        rightLeg.roll = -leftLeg.roll;
 
-        hairTop.roll = head.roll * 0.35f;
-        hairLeft.roll = 0.035f + head.roll * 0.25f;
-        hairRight.roll = -0.035f + head.roll * 0.25f;
+        leftArm.pitch = MathHelper.cos(walkCycle + (float) Math.PI) * 0.48f * walkBlend + breath * 0.025f;
+        rightArm.pitch = MathHelper.cos(walkCycle) * 0.48f * walkBlend - breath * 0.025f;
+        leftArm.roll = -0.035f + (happy ? -0.20f : alert ? -0.10f : 0.0f);
+        rightArm.roll = 0.035f + (happy ? 0.20f : alert ? 0.10f : 0.0f);
+        if (!entity.isOnGround()) {
+            leftArm.pitch = -0.55f;
+            rightArm.pitch = -0.55f;
+            leftLeg.pitch *= 0.35f;
+            rightLeg.pitch *= 0.35f;
+        }
 
-        // Eye aim is calculated in head-local space: the head can turn toward a target
-        // while the pupils continue to make their own smaller corrective movement.
+        leftBrow.pitch = rightBrow.pitch = worried ? -0.24f : curious ? 0.13f : happy ? 0.06f : 0.0f;
+        leftBrow.roll = worried ? 0.10f : happy ? -0.045f : 0.0f;
+        rightBrow.roll = worried ? -0.10f : happy ? 0.045f : 0.0f;
+        mouth.pivotY = happy ? -1.95f : worried ? -1.30f : -1.7f;
+        mouth.pitch = happy ? 0.18f : worried ? -0.10f : curious ? 0.08f : 0.0f;
+        mouth.yaw = happy ? 0.12f : 0.0f;
+
+        hairTop.roll = head.roll * 0.40f + sway * 0.012f;
+        hairLeft.roll = 0.045f + head.roll * 0.30f + MathHelper.sin(animationProgress * 0.13f) * 0.025f;
+        hairRight.roll = -0.045f + head.roll * 0.30f - MathHelper.sin(animationProgress * 0.13f + 0.6f) * 0.025f;
+
         float targetX = MathHelper.sin(animationProgress * 0.027f) * 0.10f;
         float targetY = MathHelper.cos(animationProgress * 0.019f) * 0.06f;
         if (entity.getPerception().focus() != null && entity.getPerception().focus().isAlive()) {
@@ -119,31 +138,27 @@ public final class MikuModel extends EntityModel<MikuEntity> {
             double dz = target.getZ() - entity.getZ();
             double dy = target.getEyeY() - (entity.getY() + 1.35);
             double horizontal = Math.sqrt(dx * dx + dz * dz);
-
             float worldYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
             float localYaw = MathHelper.wrapDegrees(worldYaw - entity.getYaw() - headYaw);
             float worldPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.max(0.001, horizontal)));
             float localPitch = MathHelper.wrapDegrees(worldPitch - headPitch);
-
             targetX = MathHelper.clamp(localYaw / 38.0f, -0.85f, 0.85f);
             targetY = MathHelper.clamp(localPitch / 28.0f, -0.60f, 0.60f);
         }
 
-        face.tick(targetX, targetY, startled, relaxed, animationProgress, entity.getId());
-        float blinkAmount = face.blinkAmount();
-        leftEye.visible = rightEye.visible = blinkAmount < 0.98f;
-        leftEye.yScale = rightEye.yScale = Math.max(0.04f, 1.0f - blinkAmount);
-        closedLeft.visible = closedRight.visible = blinkAmount > 0.78f;
+        face.tick(targetX, targetY, alert, relaxed, animationProgress, entity.getId());
+        float blink = face.blinkAmount();
+        leftEye.visible = rightEye.visible = blink < 0.98f;
+        leftEye.yScale = rightEye.yScale = Math.max(0.04f, 1.0f - blink);
+        closedLeft.visible = closedRight.visible = blink > 0.78f;
 
-        // Both normal and expanded pupil meshes share the same eye-local gaze offset.
         leftPupil.pivotX = leftPupilWide.pivotX = face.gazeX();
         rightPupil.pivotX = rightPupilWide.pivotX = face.gazeX();
         leftPupil.pivotY = leftPupilWide.pivotY = face.gazeY();
         rightPupil.pivotY = rightPupilWide.pivotY = face.gazeY();
-
-        boolean pupilsExpanded = face.pupilScale() > 1.16f;
-        leftPupil.visible = rightPupil.visible = blinkAmount < 0.18f && !pupilsExpanded;
-        leftPupilWide.visible = rightPupilWide.visible = blinkAmount < 0.18f && pupilsExpanded;
+        boolean wide = face.pupilScale() > 1.16f;
+        leftPupil.visible = rightPupil.visible = blink < 0.18f && !wide;
+        leftPupilWide.visible = rightPupilWide.visible = blink < 0.18f && wide;
     }
 
     @Override
