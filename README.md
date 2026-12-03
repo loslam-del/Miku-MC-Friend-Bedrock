@@ -37,6 +37,7 @@ The automatic first-spawn check is implemented with a Behavior Pack tick functio
 - [x] Contextual neutral, curious, happy and alert expression states (needs in-game visual tuning)
 - [x] Greeting wave while moving with the owner (needs in-game animation tuning)
 - [x] Surprised expression for abrupt target shifts and subtle bonded idle motion (needs in-game tuning)
+- [x] Three rotating animation variants each for idle, curiosity, happiness, greeting, surprise and danger reactions (needs in-game visual tuning)
 - [x] Flower attraction added alongside cookie taming (needs in-game AI testing)
 - [ ] Full expression states and reliable independent eye tracking
 - [x] Target-aware pupil dilation: pupils widen with larger gaze angles (needs in-game visual tuning)
