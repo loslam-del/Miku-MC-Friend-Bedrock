@@ -130,9 +130,10 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         }
 
         face.tick(targetX, targetY, startled, relaxed, animationProgress, entity.getId());
-        boolean blink = face.blinking();
-        leftEye.visible = rightEye.visible = !blink;
-        closedLeft.visible = closedRight.visible = blink;
+        float blinkAmount = face.blinkAmount();
+        leftEye.visible = rightEye.visible = blinkAmount < 0.98f;
+        leftEye.yScale = rightEye.yScale = Math.max(0.04f, 1.0f - blinkAmount);
+        closedLeft.visible = closedRight.visible = blinkAmount > 0.78f;
 
         // Both normal and expanded pupil meshes share the same eye-local gaze offset.
         leftPupil.pivotX = leftPupilWide.pivotX = face.gazeX();
@@ -141,8 +142,8 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         rightPupil.pivotY = rightPupilWide.pivotY = face.gazeY();
 
         boolean pupilsExpanded = face.pupilScale() > 1.16f;
-        leftPupil.visible = rightPupil.visible = !blink && !pupilsExpanded;
-        leftPupilWide.visible = rightPupilWide.visible = !blink && pupilsExpanded;
+        leftPupil.visible = rightPupil.visible = blinkAmount < 0.18f && !pupilsExpanded;
+        leftPupilWide.visible = rightPupilWide.visible = blinkAmount < 0.18f && pupilsExpanded;
     }
 
     @Override
