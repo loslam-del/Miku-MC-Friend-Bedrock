@@ -21,73 +21,119 @@ public final class MikuModel extends EntityModel<MikuEntity> {
     public MikuModel(ModelPart root) {
         super(RenderLayer::getEntityCutoutNoCull);
         this.rootPart = root;
-        body=root.getChild("body"); head=root.getChild("head");
-        leftArm=root.getChild("left_arm"); rightArm=root.getChild("right_arm");
-        leftLeg=root.getChild("left_leg"); rightLeg=root.getChild("right_leg");
-        leftEye=head.getChild("left_eye"); rightEye=head.getChild("right_eye");
-        leftPupil=head.getChild("left_pupil"); rightPupil=head.getChild("right_pupil");
-        leftPupilWide=head.getChild("left_pupil_wide"); rightPupilWide=head.getChild("right_pupil_wide");
-        leftBrow=head.getChild("left_brow"); rightBrow=head.getChild("right_brow");
-        mouth=head.getChild("mouth"); closedLeft=head.getChild("closed_left"); closedRight=head.getChild("closed_right");
-        hairTop=head.getChild("hair_top"); hairLeft=head.getChild("hair_left"); hairRight=head.getChild("hair_right");
+        body = root.getChild("body");
+        head = root.getChild("head");
+        leftArm = root.getChild("left_arm");
+        rightArm = root.getChild("right_arm");
+        leftLeg = root.getChild("left_leg");
+        rightLeg = root.getChild("right_leg");
+        leftEye = head.getChild("left_eye");
+        rightEye = head.getChild("right_eye");
+        leftPupil = head.getChild("left_pupil");
+        rightPupil = head.getChild("right_pupil");
+        leftPupilWide = head.getChild("left_pupil_wide");
+        rightPupilWide = head.getChild("right_pupil_wide");
+        leftBrow = head.getChild("left_brow");
+        rightBrow = head.getChild("right_brow");
+        mouth = head.getChild("mouth");
+        closedLeft = head.getChild("closed_left");
+        closedRight = head.getChild("closed_right");
+        hairTop = head.getChild("hair_top");
+        hairLeft = head.getChild("hair_left");
+        hairRight = head.getChild("hair_right");
     }
 
     public static TexturedModelData getTexturedModelData() {
-        ModelData data=new ModelData(); ModelPartData root=data.getRoot();
-        root.addChild("body",ModelPartBuilder.create().uv(0,20).cuboid(-4,-6,-2,8,12,4),ModelTransform.pivot(0,12,0));
-        root.addChild("head",ModelPartBuilder.create().uv(0,0).cuboid(-4,-8,-4,8,8,8),ModelTransform.pivot(0,5,0));
-        root.addChild("left_arm",ModelPartBuilder.create().uv(24,20).cuboid(-1,-1,-1,2,10,2),ModelTransform.pivot(5,7,0));
-        root.addChild("right_arm",ModelPartBuilder.create().uv(24,20).cuboid(-1,-1,-1,2,10,2),ModelTransform.pivot(-5,7,0));
-        root.addChild("left_leg",ModelPartBuilder.create().uv(32,20).cuboid(-1,0,-1,3,7,3),ModelTransform.pivot(1,18,0));
-        root.addChild("right_leg",ModelPartBuilder.create().uv(32,20).cuboid(-2,0,-1,3,7,3),ModelTransform.pivot(-1,18,0));
-        ModelPartData h=root.getChild("head");
-        h.addChild("left_eye",ModelPartBuilder.create().uv(0,40).cuboid(-3,-4,-4.2f,2,2,1),ModelTransform.NONE);
-        h.addChild("right_eye",ModelPartBuilder.create().uv(0,40).cuboid(1,-4,-4.2f,2,2,1),ModelTransform.NONE);
-        h.addChild("left_pupil",ModelPartBuilder.create().uv(6,40).cuboid(-2.5f,-3.8f,-4.35f,1,1.5f,1),ModelTransform.NONE);
-        h.addChild("right_pupil",ModelPartBuilder.create().uv(6,40).cuboid(1.5f,-3.8f,-4.35f,1,1.5f,1),ModelTransform.NONE);
-        h.addChild("left_pupil_wide",ModelPartBuilder.create().uv(6,40).cuboid(-2.7f,-4,-4.4f,1.4f,1.8f,1),ModelTransform.NONE);
-        h.addChild("right_pupil_wide",ModelPartBuilder.create().uv(6,40).cuboid(1.3f,-4,-4.4f,1.4f,1.8f,1),ModelTransform.NONE);
-        h.addChild("left_brow",ModelPartBuilder.create().uv(0,44).cuboid(-3.2f,-5.3f,-4.25f,2.4f,.5f,1),ModelTransform.NONE);
-        h.addChild("right_brow",ModelPartBuilder.create().uv(0,44).cuboid(.8f,-5.3f,-4.25f,2.4f,.5f,1),ModelTransform.NONE);
-        h.addChild("mouth",ModelPartBuilder.create().uv(8,44).cuboid(-.7f,-1.7f,-4.2f,1.4f,.5f,1),ModelTransform.NONE);
-        h.addChild("closed_left",ModelPartBuilder.create().uv(0,46).cuboid(-3,-3.3f,-4.3f,2,0.35f,1),ModelTransform.NONE);
-        h.addChild("closed_right",ModelPartBuilder.create().uv(0,46).cuboid(1,-3.3f,-4.3f,2,0.35f,1),ModelTransform.NONE);
-        h.addChild("hair_top",ModelPartBuilder.create().uv(32,0).cuboid(-4.5f,-9,-4.5f,9,3,9),ModelTransform.NONE);
-        h.addChild("hair_left",ModelPartBuilder.create().uv(32,12).cuboid(-5,-6,-3,2,6,5),ModelTransform.NONE);
-        h.addChild("hair_right",ModelPartBuilder.create().uv(32,12).cuboid(3,-6,-3,2,6,5),ModelTransform.NONE);
-        return TexturedModelData.of(data,64,64);
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("body", ModelPartBuilder.create().uv(0, 20).cuboid(-4, -6, -2, 8, 12, 4), ModelTransform.pivot(0, 12, 0));
+        root.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-4, -8, -4, 8, 8, 8), ModelTransform.pivot(0, 5, 0));
+        root.addChild("left_arm", ModelPartBuilder.create().uv(24, 20).cuboid(-1, -1, -1, 2, 10, 2), ModelTransform.pivot(5, 7, 0));
+        root.addChild("right_arm", ModelPartBuilder.create().uv(24, 20).cuboid(-1, -1, -1, 2, 10, 2), ModelTransform.pivot(-5, 7, 0));
+        root.addChild("left_leg", ModelPartBuilder.create().uv(32, 20).cuboid(-1, 0, -1, 3, 7, 3), ModelTransform.pivot(1, 18, 0));
+        root.addChild("right_leg", ModelPartBuilder.create().uv(32, 20).cuboid(-2, 0, -1, 3, 7, 3), ModelTransform.pivot(-1, 18, 0));
+
+        ModelPartData h = root.getChild("head");
+        h.addChild("left_eye", ModelPartBuilder.create().uv(0, 40).cuboid(-3, -4, -4.2f, 2, 2, 1), ModelTransform.NONE);
+        h.addChild("right_eye", ModelPartBuilder.create().uv(0, 40).cuboid(1, -4, -4.2f, 2, 2, 1), ModelTransform.NONE);
+        h.addChild("left_pupil", ModelPartBuilder.create().uv(6, 40).cuboid(-2.5f, -3.8f, -4.35f, 1, 1.5f, 1), ModelTransform.NONE);
+        h.addChild("right_pupil", ModelPartBuilder.create().uv(6, 40).cuboid(1.5f, -3.8f, -4.35f, 1, 1.5f, 1), ModelTransform.NONE);
+        h.addChild("left_pupil_wide", ModelPartBuilder.create().uv(6, 40).cuboid(-2.7f, -4, -4.4f, 1.4f, 1.8f, 1), ModelTransform.NONE);
+        h.addChild("right_pupil_wide", ModelPartBuilder.create().uv(6, 40).cuboid(1.3f, -4, -4.4f, 1.4f, 1.8f, 1), ModelTransform.NONE);
+        h.addChild("left_brow", ModelPartBuilder.create().uv(0, 44).cuboid(-3.2f, -5.3f, -4.25f, 2.4f, .5f, 1), ModelTransform.NONE);
+        h.addChild("right_brow", ModelPartBuilder.create().uv(0, 44).cuboid(.8f, -5.3f, -4.25f, 2.4f, .5f, 1), ModelTransform.NONE);
+        h.addChild("mouth", ModelPartBuilder.create().uv(8, 44).cuboid(-.7f, -1.7f, -4.2f, 1.4f, .5f, 1), ModelTransform.NONE);
+        h.addChild("closed_left", ModelPartBuilder.create().uv(0, 46).cuboid(-3, -3.3f, -4.3f, 2, .35f, 1), ModelTransform.NONE);
+        h.addChild("closed_right", ModelPartBuilder.create().uv(0, 46).cuboid(1, -3.3f, -4.3f, 2, .35f, 1), ModelTransform.NONE);
+        h.addChild("hair_top", ModelPartBuilder.create().uv(32, 0).cuboid(-4.5f, -9, -4.5f, 9, 3, 9), ModelTransform.NONE);
+        h.addChild("hair_left", ModelPartBuilder.create().uv(32, 12).cuboid(-5, -6, -3, 2, 6, 5), ModelTransform.NONE);
+        h.addChild("hair_right", ModelPartBuilder.create().uv(32, 12).cuboid(3, -6, -3, 2, 6, 5), ModelTransform.NONE);
+        return TexturedModelData.of(data, 64, 64);
     }
 
-    @Override public void setAngles(MikuEntity entity,float limbAngle,float limbDistance,float animationProgress,float headYaw,float headPitch) {
-        head.yaw=headYaw*0.017453292f; head.pitch=headPitch*0.017453292f;
-        leftLeg.pitch=MathHelper.cos(limbAngle*.6662f)*1.2f*limbDistance;
-        rightLeg.pitch=MathHelper.cos(limbAngle*.6662f+(float)Math.PI)*1.2f*limbDistance;
-        leftArm.pitch=MathHelper.cos(limbAngle*.6662f+(float)Math.PI)*.45f*limbDistance;
-        rightArm.pitch=MathHelper.cos(limbAngle*.6662f)*.45f*limbDistance;
-        boolean blink=(entity.age%91)<4;
-        boolean dilated=entity.getPerception().situation().equals("alert") || entity.getMood().equals("worried") || entity.getMood().equals("happy");
-        leftEye.visible=rightEye.visible=!blink;
-        closedLeft.visible=closedRight.visible=blink;
-        leftBrow.pitch=rightBrow.pitch=entity.getMood().equals("worried")?-.18f:0;
-        mouth.yaw=entity.getMood().equals("happy")?0.12f:0;
-        leftPupil.pivotX=leftPupilWide.pivotX=-2.0f;
-        rightPupil.pivotX=rightPupilWide.pivotX=2.0f;
-        float targetX=0.0f, targetY=0.0f;
-        if(entity.getPerception().focus()!=null) {
-            var target=entity.getPerception().focus();
-            double dx=target.getX()-entity.getX(), dz=target.getZ()-entity.getZ();
-            float relativeYaw=MathHelper.wrapDegrees((float)(Math.toDegrees(Math.atan2(dz,dx))-90)-entity.getYaw());
-            targetX=MathHelper.clamp(relativeYaw/55f,-.35f,.35f);
-            targetY=MathHelper.clamp((float)(entity.getY()+1.35-target.getEyeY())*.12f,-.25f,.25f);
+    @Override
+    public void setAngles(MikuEntity entity, float limbAngle, float limbDistance, float animationProgress,
+                          float headYaw, float headPitch) {
+        String mood = entity.getMood();
+        boolean happy = mood.equals("happy");
+        boolean worried = mood.equals("worried") || mood.equals("scared");
+        boolean curious = mood.equals("curious") || mood.equals("thoughtful");
+        boolean startled = entity.getPerception().situation().equals("alert") || worried;
+        boolean relaxed = happy || mood.equals("calm");
+
+        float walk = Math.min(1.0f, limbDistance);
+        float walkCycle = limbAngle * 0.6662f;
+        float idle = MathHelper.sin(animationProgress * 0.08f);
+
+        head.yaw = headYaw * 0.017453292f;
+        head.pitch = headPitch * 0.017453292f + (happy ? -0.035f : worried ? 0.075f : 0.0f);
+        head.roll = (curious ? 0.10f : worried ? -0.07f : 0.0f) + idle * 0.012f;
+
+        body.pivotY = 12.0f + Math.abs(MathHelper.sin(walkCycle)) * walk * 0.35f + idle * 0.025f;
+        body.yaw = MathHelper.sin(animationProgress * 0.06f) * 0.018f;
+        leftLeg.pitch = MathHelper.cos(walkCycle) * 1.2f * walk;
+        rightLeg.pitch = MathHelper.cos(walkCycle + (float) Math.PI) * 1.2f * walk;
+        leftArm.pitch = MathHelper.cos(walkCycle + (float) Math.PI) * 0.45f * walk + idle * 0.025f;
+        rightArm.pitch = MathHelper.cos(walkCycle) * 0.45f * walk - idle * 0.025f;
+        leftArm.roll = -0.035f + (happy ? -0.08f : 0.0f);
+        rightArm.roll = 0.035f + (happy ? 0.08f : 0.0f);
+
+        leftBrow.pitch = rightBrow.pitch = worried ? -0.20f : curious ? 0.10f : happy ? 0.035f : 0.0f;
+        leftBrow.roll = worried ? 0.08f : happy ? -0.035f : 0.0f;
+        rightBrow.roll = worried ? -0.08f : happy ? 0.035f : 0.0f;
+        mouth.pivotY = happy ? -1.95f : worried ? -1.35f : -1.7f;
+        mouth.pitch = happy ? 0.12f : worried ? -0.08f : curious ? 0.06f : 0.0f;
+        mouth.yaw = happy ? 0.10f : 0.0f;
+
+        hairTop.roll = head.roll * 0.35f;
+        hairLeft.roll = 0.035f + head.roll * 0.25f;
+        hairRight.roll = -0.035f + head.roll * 0.25f;
+
+        float targetX = 0.0f;
+        float targetY = 0.0f;
+        if (entity.getPerception().focus() != null && entity.getPerception().focus().isAlive()) {
+            var target = entity.getPerception().focus();
+            double dx = target.getX() - entity.getX();
+            double dz = target.getZ() - entity.getZ();
+            float relativeYaw = MathHelper.wrapDegrees(
+                    (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0) - entity.getYaw());
+            targetX = MathHelper.clamp(relativeYaw / 55.0f, -0.38f, 0.38f);
+            targetY = MathHelper.clamp((float) (entity.getY() + 1.35 - target.getEyeY()) * 0.12f, -0.25f, 0.25f);
         }
-        face.tick(targetX,targetY,dilated,entity.getMood().equals("happy"));
-        leftPupil.pivotX=leftPupilWide.pivotX=-2.0f+face.gazeX();
-        rightPupil.pivotX=rightPupilWide.pivotX=2.0f+face.gazeX();
-        leftPupil.pivotY=leftPupilWide.pivotY=-3.2f+face.gazeY();
-        rightPupil.pivotY=rightPupilWide.pivotY=-3.2f+face.gazeY();
+
+        face.tick(targetX, targetY, startled, relaxed, animationProgress, entity.getId());
+        boolean blink = face.blinking();
+        leftEye.visible = rightEye.visible = !blink;
+        closedLeft.visible = closedRight.visible = blink;
+
+        leftPupil.pivotX = leftPupilWide.pivotX = -2.0f + face.gazeX();
+        rightPupil.pivotX = rightPupilWide.pivotX = 2.0f + face.gazeX();
+        leftPupil.pivotY = leftPupilWide.pivotY = -3.2f + face.gazeY();
+        rightPupil.pivotY = rightPupilWide.pivotY = -3.2f + face.gazeY();
+
         boolean pupilsExpanded = face.pupilScale() > 1.12f;
-        leftPupil.visible=rightPupil.visible=!blink&&!pupilsExpanded;
-        leftPupilWide.visible=rightPupilWide.visible=!blink&&pupilsExpanded;
+        leftPupil.visible = rightPupil.visible = !blink && !pupilsExpanded;
+        leftPupilWide.visible = rightPupilWide.visible = !blink && pupilsExpanded;
     }
 
     @Override
