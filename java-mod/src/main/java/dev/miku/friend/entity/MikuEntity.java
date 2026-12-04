@@ -174,6 +174,11 @@ public class MikuEntity extends MobEntity {
     public MikuTaskPlanner getTaskPlanner() { return taskPlanner; }
     public String getMood() { return mood; }
     public boolean isStaying() { return staying; }
+    public void setStaying(boolean value) {
+        staying = value;
+        if (value) getNavigation().stop();
+        setMood(value ? "calm" : "happy", 100);
+    }
     public void setMood(String mood, int ticks) { this.mood = mood; this.moodTicks = ticks; }
 
     @Override public void writeCustomDataToNbt(NbtCompound nbt) {
