@@ -160,7 +160,7 @@ public class MikuEntity extends MobEntity {
         return stack.isOf(Items.DANDELION) || stack.isOf(Items.POPPY)
                 || stack.isOf(Items.BLUE_ORCHID) || stack.isOf(Items.ALLIUM)
                 || stack.isOf(Items.AZURE_BLUET) || stack.isOf(Items.SUNFLOWER)
-                || stack.isOf(Items.TULIP) || stack.isOf(Items.OXEYE_DAISY)
+                || (stack.isOf(Items.WHITE_TULIP) || stack.isOf(Items.ORANGE_TULIP) || stack.isOf(Items.PINK_TULIP) || stack.isOf(Items.RED_TULIP)) || stack.isOf(Items.OXEYE_DAISY)
                 || stack.isOf(Items.CORNFLOWER) || stack.isOf(Items.LILY_OF_THE_VALLEY)
                 || stack.isOf(Items.WITHER_ROSE) || stack.isOf(Items.PINK_PETALS)
                 || stack.isOf(Items.CHERRY_SAPLING);
