@@ -1,40 +1,34 @@
 # Miku Friend — Java Edition
 
-Clean-room Fabric companion mod for Minecraft Java 1.21.1 / Java 21. The Java PC implementation is isolated in this branch and does not alter the Bedrock add-on. It does not copy McFriend's protected source, dialogue files, models, textures, or sounds.
+Clean-room companion mod for Minecraft Java 1.21.1 / Fabric / Java 21.
 
-## Current implementation
+## Implemented systems
 
-- Custom Miku companion entity and original 64×64 texture.
-- Follow-owner and idle wandering goals, threat avoidance, owner stay/wait toggle.
-- Perception scan for nearby living entities and hostile mobs; gaze focus and situation state.
-- Face model with eye tracking, blink states, mood-based brows/mouth, and pupil expansion states.
-- Persistent owner link, bond score, remembered facts, recent topics, and a 24-entry event diary.
-- Original Russian contextual dialogue for greetings, mining, danger, food, weather, home, following, and thanks.
-- Interactions: cookie to befriend, flowers as gifts, compass to ask about nearby entities, clock for time-of-day, paper for conversation.
+- Custom Miku entity with an original model and user-supplied texture.
+- Owner binding, following, waiting, idle wandering and threat avoidance.
+- Nearby-entity perception and independent gaze focus.
+- Animated face: blinks, pupil tracking and expansion, brows, mouth and emotional head poses.
+- Body animation: walk cycle, idle breathing, body sway, jump pose and moving hair.
+- Persistent bounded memory: remembered facts, topic history, interaction counters, bond score and bond stage.
+- Event diary for weather changes and nearby threats.
+- Contextual Russian dialogue that can refer to the owner's name and remembered events.
+- Cookie befriending, flower gifts, compass observation, clock and paper interactions.
 - Commands: `/miku summon`, `/miku say <text>`, `/miku status`, `/miku diary`.
 
 ## Controls
 
 - Use a cookie on an unowned Miku to befriend her.
-- Give her a flower to increase bond.
+- Give her a flower to increase bond and record the gift.
 - Use a compass or clock while interacting to ask what she notices.
 - Sneak + empty-hand interact to toggle wait/follow.
-- Use `/miku summon` to spawn her beside you if she is not present.
+- Use `/miku summon` to spawn her beside you.
 
-## Build
+## Build and verification
 
-Requires JDK 21 and Gradle 8.10.2. From this directory run:
+Requires JDK 21. Run `gradle build` from this directory. GitHub Actions builds the JAR and uploads it as an artifact when successful.
 
-```sh
-gradle build
-```
+A green CI run confirms compilation; it does not replace in-game testing on Minecraft Java 1.21.1. The mod is still under active development.
 
-GitHub Actions builds the project and uploads the resulting JAR as an artifact when the build succeeds.
+## Reference archive
 
-## Validation status
-
-This is an active development build, not a finished release. The previous Java-mod commit compiled successfully in CI. The face-rig changes in the current commit must pass CI again and then be checked in Minecraft Java 1.21.1.
-
-## License note
-
-The reference archive declares All-Rights-Reserved. This project is a clean-room implementation and intentionally does not reuse its source or bundled assets. Obtain permission before reusing those materials.
+The reference archive's license reserves its code and bundled assets. This implementation uses independently written code and does not copy its protected source, dialogue, models, textures or sounds.

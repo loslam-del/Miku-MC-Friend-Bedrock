@@ -1,47 +1,29 @@
 # Java mod development plan
 
-Target: Minecraft Java 1.21.1, Fabric, PC.
+Target: Minecraft Java 1.21.1, Fabric, Java 21. The reference archive is used only to study broad technical approaches; protected code and assets are not reused.
 
-The reference `mcfriend-1.0.0.jar` in the user's Library is used only to study broad technical approaches. No protected source, textures, models, sounds or dialogue are copied.
+## Implemented
 
-## Stage 1 — Face rig
+- [x] Custom Miku companion entity, model and user-supplied original texture.
+- [x] Owner binding, follow/stay behavior and idle wandering.
+- [x] Threat-priority behavior and evasive movement.
+- [x] Perception scans, target focus and independent eye tracking.
+- [x] Irregular blinking, pupil expansion, emotional face poses.
+- [x] Walk cycle, idle breathing, body sway, jump pose and hair movement.
+- [x] Persistent bounded facts, topic history, interaction counters and bond stages.
+- [x] Event diary for weather and nearby threats.
+- [x] Contextual Russian dialogue with limited recall of recent events.
+- [x] Cookie befriending, flower gifts, compass observation, clock and paper interactions.
 
-- [x] Split the face into independently animated eye, pupil, brow and mouth parts.
-- [x] Add smooth pupil tracking that is calculated relative to head rotation.
-- [x] Keep the owner's gaze as the preferred target; fall back to nearby living entities.
-- [x] Add irregular blink timing with occasional double blinks.
-- [x] Animate eye closure and show closed-eye lines.
-- [x] Add calm/alert pupil presentation states.
-- [ ] Verify the model visually in Minecraft Java 1.21.1.
-- [ ] Tune eye geometry, eyelid timing and gaze limits after an in-game screenshot/video review.
+## Remaining major systems
 
-**Status:** implementation pass committed; build and in-game validation are still pending.
+- [ ] In-game verification and animation tuning from screenshots/video.
+- [ ] Reliable return-to-owner behavior after teleport/path failure.
+- [ ] Item pickup, carrying and safe item handoff.
+- [ ] Home/bed discovery, home memory and rest behavior.
+- [ ] More expressive gestures: wave, point, sit, look-back and conversational idle.
+- [ ] Expanded world perception: block interests, sounds, weather transitions and nearby activity.
+- [ ] Dialogue UI / interaction wheel and optional external language model integration.
+- [ ] Full survival behavior and robust multiplayer ownership handling.
 
-## Stage 2 — Body animation
-
-- [ ] Idle breathing and subtle weight shifts.
-- [ ] Walk/run cycle with planted feet.
-- [ ] Turning, jumping, landing, sitting and resting.
-
-## Stage 3 — Companion behavior
-
-- [ ] Follow, stay, return and safe recovery.
-- [ ] Independent attention and head-look behavior.
-
-## Stage 4 — Context reactions
-
-- [ ] Greeting, gifts, danger, mobs, weather, night and discoveries.
-- [ ] Match expressions and gestures to events.
-
-## Stage 5 — Interactions and world tasks
-
-- [ ] Item pickup and small inventory.
-- [ ] Home/bed point and simple bounded tasks.
-- [ ] Reliable pathing before resource gathering.
-
-## Stage 6 — Memory and progression
-
-- [ ] Remember home, important events and player preferences.
-- [ ] Add simple progression only after core behavior is stable.
-
-No Android companion application is part of this plan. The deliverable is the ordinary PC Java Fabric mod.
+Each implementation stage must pass the Java 21 Fabric CI build before being treated as verified. In-game behavior still requires a Minecraft 1.21.1 test world.

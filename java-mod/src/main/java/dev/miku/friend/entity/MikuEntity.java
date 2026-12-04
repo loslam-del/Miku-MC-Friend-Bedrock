@@ -1,6 +1,5 @@
 package dev.miku.friend.entity;
 
-import dev.miku.friend.MikuFriendMod;
 import dev.miku.friend.ai.MikuGoals;
 import dev.miku.friend.ai.MikuTaskPlanner;
 import dev.miku.friend.data.MikuMemory;
@@ -14,11 +13,11 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
-import net.minecraft.nbt.NbtCompound;
 
 import java.util.UUID;
 
@@ -31,7 +30,7 @@ public class MikuEntity extends MobEntity {
     private int moodTicks;
     private String mood = "curious";
     private boolean staying;
-    private int lastThreatDiaryTick = -1000;
+    private long lastThreatDiaryTick = -1000L;
     private boolean wasRaining;
 
     public MikuEntity(EntityType<? extends MobEntity> type, World world) {
@@ -71,74 +70,100 @@ public class MikuEntity extends MobEntity {
             if (wasRaining && !getWorld().isRaining()) recordEvent("Дождь закончился");
             wasRaining = getWorld().isRaining();
 
-            if (perception.nearestThreat() != null && getWorld().getTime() - lastThreatDiaryTick > 200) {
+            if (perception.nearestThreat() != null
+                    && getWorld().getTime() - lastThreatDiaryTick > 200) {
                 recordEvent("Заметила опасного моба: " + perception.nearestThreat().getName().getString());
-                lastThreatDiaryTick = (int) getWorld().getTime();
+                lastThreatDiaryTick = getWorld().getTime();
             }
         }
     }
 
     private void recordEvent(String event) {
         diary.add(getWorld().getTime(), event);
-        memory.noteTopic("world_event");
-        memory.remember("last_event", event);
+        memory.recordWorldEvent(event, getWorld().getTime());
+    }
+
+    private void rememberInteraction(PlayerEntity player, String kind, String diaryText) {
+        memory.recordInteraction(kind, getWorld().getTime());
+        diary.add(getWorld().getTime(), diaryText);
+        memory.remember("owner_name", player.getName().getString());
     }
 
     @Override public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack held = player.getStackInHand(hand);
         boolean isOwner = companionOwner != null && companionOwner.equals(player.getUuid());
+
         if (isOwner && player.isSneaking() && held.isEmpty()) {
             staying = !staying;
             getNavigation().stop();
             setMood(staying ? "calm" : "happy", 100);
-            player.sendMessage(Text.literal(staying ? "§dМику: §fХорошо, я подожду здесь." : "§dМику: §fЛадно, снова иду с тобой!"), false);
-            diary.add(getWorld().getTime(), staying ? "Попросили подождать" : "Снова отправилась вслед за хозяином");
+            String answer = staying ? "Хорошо, я подожду здесь." : "Ладно, снова иду с тобой!";
+            player.sendMessage(Text.literal("§dМику: §f" + answer), false);
+            rememberInteraction(player, staying ? "stay" : "follow", staying
+                    ? "Попросили подождать" : "Снова отправилась вслед за хозяином");
             return ActionResult.SUCCESS;
         }
+
         if (held.isOf(Items.COOKIE) && companionOwner == null) {
             if (!player.getAbilities().creativeMode) held.decrement(1);
             companionOwner = player.getUuid();
             memory.remember("owner_name", player.getName().getString());
             memory.remember("bond_started", Long.toString(getWorld().getTime()));
-            memory.strengthenBond();
-            diary.add(getWorld().getTime(), "Познакомилась с " + player.getName().getString());
+            rememberInteraction(player, "befriend", "Познакомилась с " + player.getName().getString());
             setMood("happy", 240);
             player.sendMessage(Text.literal("§dМику: §fТеперь я пойду с тобой!"), false);
             return ActionResult.SUCCESS;
         }
-        if (isOwner && (held.isOf(Items.DANDELION) || held.isOf(Items.POPPY)
-                || held.isOf(Items.BLUE_ORCHID) || held.isOf(Items.ALLIUM)
-                || held.isOf(Items.AZURE_BLUET) || held.isOf(Items.SUNFLOWER))) {
+
+        if (isOwner && isGift(held)) {
+            String giftName = held.getName().getString();
+            String giftId = held.getItem().toString();
             if (!player.getAbilities().creativeMode) held.decrement(1);
-            memory.strengthenBond();
-            memory.remember("last_gift", held.getItem().toString());
-            diary.add(getWorld().getTime(), "Получила подарок: " + held.getName().getString());
+            memory.remember("last_gift", giftName);
+            memory.increment("gifts_received");
+            rememberInteraction(player, "gift", "Получила подарок: " + giftName);
             setMood("happy", 260);
-            player.sendMessage(Text.literal("§dМику: §fСпасибо за цветочек! Я сохраню его в памяти."), false);
+            player.sendMessage(Text.literal("§dМику: §fСпасибо! Я запомню этот подарок."), false);
             return ActionResult.SUCCESS;
         }
+
         if (isOwner && held.isOf(Items.COMPASS)) {
             String answer = perception.focus() == null ? "Пока ничего необычного вокруг не вижу."
                     : "Я заметила рядом: " + perception.focus().getName().getString() + ".";
             player.sendMessage(Text.literal("§dМику: §f" + answer), false);
-            memory.noteTopic("observation");
+            rememberInteraction(player, "observation", "Вместе осмотрели окрестности");
             return ActionResult.SUCCESS;
         }
+
         if (isOwner && held.isOf(Items.CLOCK)) {
-            player.sendMessage(Text.literal("§dМику: §f" + (getWorld().isDay()
-                    ? "Сейчас светло." : "Уже темнеет или наступила ночь.")), false);
-            memory.noteTopic("time");
+            String answer = getWorld().isDay() ? "Сейчас светло." : "Уже темнеет или наступила ночь.";
+            player.sendMessage(Text.literal("§dМику: §f" + answer), false);
+            rememberInteraction(player, "time_check", "Посмотрели на время суток");
             return ActionResult.SUCCESS;
         }
+
         if (isOwner && held.isOf(Items.PAPER)) {
-            player.sendMessage(Text.literal("§dМику: §f" + MikuDialogue.reply("расскажи", memory)), false);
+            player.sendMessage(Text.literal("§dМику: §f" + MikuDialogue.reply("расскажи, что ты помнишь", memory)), false);
+            rememberInteraction(player, "conversation", "Поговорила с хозяином");
             return ActionResult.SUCCESS;
         }
+
         if (isOwner) {
             player.sendMessage(Text.literal("§dМику: §f" + MikuDialogue.reply("привет", memory)), false);
+            rememberInteraction(player, "talk", "Поговорила с хозяином");
             return ActionResult.SUCCESS;
         }
         return super.interactMob(player, hand);
+    }
+
+    private static boolean isGift(ItemStack stack) {
+        return stack.isOf(Items.DANDELION) || stack.isOf(Items.POPPY)
+                || stack.isOf(Items.BLUE_ORCHID) || stack.isOf(Items.ALLIUM)
+                || stack.isOf(Items.AZURE_BLUET) || stack.isOf(Items.SUNFLOWER)
+                || stack.isOf(Items.TULIP) || stack.isOf(Items.OXEYE_DAISY)
+                || stack.isOf(Items.CORNFLOWER) || stack.isOf(Items.LILY_OF_THE_VALLEY)
+                || stack.isOf(Items.WITHER_ROSE) || stack.isOf(Items.PINK_PETALS)
+                || stack.isOf(Items.CHERRY_SAPLING);
     }
 
     public UUID getCompanionOwner() { return companionOwner; }
@@ -157,6 +182,7 @@ public class MikuEntity extends MobEntity {
         nbt.putString("MikuMood", mood);
         nbt.putBoolean("MikuStaying", staying);
         nbt.putBoolean("MikuWasRaining", wasRaining);
+        nbt.putLong("MikuLastThreatDiaryTick", lastThreatDiaryTick);
         memory.writeNbt(nbt);
         diary.writeNbt(nbt);
     }
@@ -168,6 +194,8 @@ public class MikuEntity extends MobEntity {
         if (mood.isBlank()) mood = "curious";
         staying = nbt.getBoolean("MikuStaying");
         wasRaining = nbt.getBoolean("MikuWasRaining");
+        lastThreatDiaryTick = nbt.contains("MikuLastThreatDiaryTick")
+                ? nbt.getLong("MikuLastThreatDiaryTick") : -1000L;
         memory.readNbt(nbt);
         diary.readNbt(nbt);
     }
