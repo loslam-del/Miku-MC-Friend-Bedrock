@@ -51,8 +51,8 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         ModelPartData root = data.getRoot();
         root.addChild("body", ModelPartBuilder.create().uv(16, 16).cuboid(-4, -6, -2, 8, 12, 4), ModelTransform.pivot(0, 12, 0));
         root.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-4, -8, -4, 8, 8, 8), ModelTransform.pivot(0, 5, 0));
-        root.addChild("left_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-1, -1, -1, 2, 10, 2), ModelTransform.pivot(5, 7, 0));
-        root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-1, -1, -1, 2, 10, 2), ModelTransform.pivot(-5, 7, 0));
+        root.addChild("left_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-1.5f, -1, -1.5f, 3, 10, 3), ModelTransform.pivot(5, 7, 0));
+        root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-1.5f, -1, -1.5f, 3, 10, 3), ModelTransform.pivot(-5, 7, 0));
         root.addChild("left_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1, 0, -1, 3, 7, 3), ModelTransform.pivot(1, 18, 0));
         root.addChild("right_leg", ModelPartBuilder.create().uv(16, 48).cuboid(-2, 0, -1, 3, 7, 3), ModelTransform.pivot(-1, 18, 0));
 
