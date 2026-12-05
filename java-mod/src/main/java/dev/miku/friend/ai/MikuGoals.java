@@ -168,9 +168,16 @@ public final class MikuGoals {
             setControls(EnumSet.of(Control.MOVE));
         }
 
+        private boolean ownerUnavailable() {
+            if (miku.getCompanionOwner() == null) return true;
+            if (!(miku.getWorld() instanceof ServerWorld world)) return false;
+            PlayerEntity owner = world.getPlayerByUuid(miku.getCompanionOwner());
+            return owner == null || !owner.isAlive();
+        }
+
         @Override
         public boolean canStart() {
-            return miku.getCompanionOwner() == null && !miku.isStaying()
+            return ownerUnavailable() && !miku.isStaying()
                     && miku.getPerception().nearestThreat() == null
                     && miku.getNavigation().isIdle() && miku.getRandom().nextInt(80) == 0;
         }
@@ -178,7 +185,7 @@ public final class MikuGoals {
         @Override
         public boolean shouldContinue() {
             return duration-- > 0 && !miku.getNavigation().isIdle()
-                    && miku.getCompanionOwner() == null && !miku.isStaying()
+                    && ownerUnavailable() && !miku.isStaying()
                     && miku.getPerception().nearestThreat() == null;
         }
 
@@ -187,10 +194,17 @@ public final class MikuGoals {
             duration = 60;
             double angle = miku.getRandom().nextDouble() * Math.PI * 2.0;
             double radius = 2.0 + miku.getRandom().nextDouble() * 4.0;
-            miku.getNavigation().startMovingTo(
-                    miku.getX() + Math.cos(angle) * radius,
-                    miku.getY(),
-                    miku.getZ() + Math.sin(angle) * radius, speed);
+            double centerX = miku.getX();
+            double centerZ = miku.getZ();
+            BlockPos home = miku.getHomePosition();
+            if (home != null && miku.isHomeInCurrentDimension()
+                    && miku.squaredDistanceTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) > 100.0) {
+                centerX = home.getX() + 0.5;
+                centerZ = home.getZ() + 0.5;
+            }
+            double targetX = centerX + Math.cos(angle) * radius;
+            double targetZ = centerZ + Math.sin(angle) * radius;
+            miku.getNavigation().startMovingTo(targetX, miku.getY(), targetZ, speed);
         }
 
         @Override
