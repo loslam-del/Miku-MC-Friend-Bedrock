@@ -17,7 +17,7 @@ public final class MikuModel extends EntityModel<MikuEntity> {
     private final ModelPart head, body, leftArm, rightArm, leftLeg, rightLeg;
     private final ModelPart leftEye, rightEye, leftPupil, rightPupil, leftPupilWide, rightPupilWide;
     private final MikuFaceController face = new MikuFaceController();
-    private final ModelPart leftBrow, rightBrow, mouth, closedLeft, closedRight, hairTop, hairLeft, hairRight;
+    private final ModelPart leftBrow, rightBrow, mouth, closedLeft, closedRight;
     private float previousWalk;
     private float idlePhase;
 
@@ -41,9 +41,6 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         mouth = head.getChild("mouth");
         closedLeft = head.getChild("closed_left");
         closedRight = head.getChild("closed_right");
-        hairTop = head.getChild("hair_top");
-        hairLeft = head.getChild("hair_left");
-        hairRight = head.getChild("hair_right");
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -68,9 +65,10 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         h.addChild("mouth", ModelPartBuilder.create().uv(8, 44).cuboid(-.7f, -1.7f, -4.2f, 1.4f, .5f, 1), ModelTransform.NONE);
         h.addChild("closed_left", ModelPartBuilder.create().uv(0, 46).cuboid(-3, -3.3f, -4.3f, 2, .35f, 1), ModelTransform.NONE);
         h.addChild("closed_right", ModelPartBuilder.create().uv(0, 46).cuboid(1, -3.3f, -4.3f, 2, .35f, 1), ModelTransform.NONE);
-        h.addChild("hair_top", ModelPartBuilder.create().uv(32, 0).cuboid(-4.5f, -9, -4.5f, 9, 3, 9), ModelTransform.NONE);
-        h.addChild("hair_left", ModelPartBuilder.create().uv(32, 12).cuboid(-5, -6, -3, 2, 6, 5), ModelTransform.NONE);
-        h.addChild("hair_right", ModelPartBuilder.create().uv(32, 12).cuboid(3, -6, -3, 2, 6, 5), ModelTransform.NONE);
+        // Minecraft skin outer-head (hat) layer: same head pivot, standard 64x64 skin UV.
+        // Keeping it as a child of the head prevents the second layer drifting during head turns.
+        h.addChild("head_overlay", ModelPartBuilder.create().uv(32, 0)
+                .cuboid(-4, -8, -4, 8, 8, 8, new Dilation(0.25f)), ModelTransform.NONE);
         return TexturedModelData.of(data, 64, 64);
     }
 
@@ -126,9 +124,6 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         mouth.pitch = happy ? 0.18f : worried ? -0.10f : curious ? 0.08f : 0.0f;
         mouth.yaw = happy ? 0.12f : 0.0f;
 
-        hairTop.roll = head.roll * 0.40f + sway * 0.012f;
-        hairLeft.roll = 0.045f + head.roll * 0.30f + MathHelper.sin(animationProgress * 0.13f) * 0.025f;
-        hairRight.roll = -0.045f + head.roll * 0.30f - MathHelper.sin(animationProgress * 0.13f + 0.6f) * 0.025f;
 
         float targetX = MathHelper.sin(animationProgress * 0.027f) * 0.10f;
         float targetY = MathHelper.cos(animationProgress * 0.019f) * 0.06f;
