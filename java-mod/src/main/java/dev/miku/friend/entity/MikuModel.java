@@ -48,8 +48,8 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         ModelPartData root = data.getRoot();
         root.addChild("body", ModelPartBuilder.create().uv(16, 16).cuboid(-4, -6, -2, 8, 12, 4), ModelTransform.pivot(0, 12, 0));
         root.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-4, -8, -4, 8, 8, 8), ModelTransform.pivot(0, 5, 0));
-        root.addChild("left_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-1.5f, -1, -1.5f, 3, 10, 3), ModelTransform.pivot(5, 7, 0));
-        root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-1.5f, -1, -1.5f, 3, 10, 3), ModelTransform.pivot(-5, 7, 0));
+        root.addChild("left_arm", ModelPartBuilder.create().uv(32, 48).cuboid(-1.5f, -2, -1.5f, 3, 12, 3), ModelTransform.pivot(5, 2, 0));
+        root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-1.5f, -2, -1.5f, 3, 12, 3), ModelTransform.pivot(-5, 2, 0));
         root.addChild("left_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1, 0, -1, 3, 7, 3), ModelTransform.pivot(1, 18, 0));
         root.addChild("right_leg", ModelPartBuilder.create().uv(16, 48).cuboid(-2, 0, -1, 3, 7, 3), ModelTransform.pivot(-1, 18, 0));
 
@@ -65,10 +65,20 @@ public final class MikuModel extends EntityModel<MikuEntity> {
         h.addChild("mouth", ModelPartBuilder.create().uv(8, 44).cuboid(-.7f, -1.7f, -4.2f, 1.4f, .5f, 1), ModelTransform.NONE);
         h.addChild("closed_left", ModelPartBuilder.create().uv(0, 46).cuboid(-3, -3.3f, -4.3f, 2, .35f, 1), ModelTransform.NONE);
         h.addChild("closed_right", ModelPartBuilder.create().uv(0, 46).cuboid(1, -3.3f, -4.3f, 2, .35f, 1), ModelTransform.NONE);
-        // Minecraft skin outer-head (hat) layer: same head pivot, standard 64x64 skin UV.
-        // Keeping it as a child of the head prevents the second layer drifting during head turns.
+        // Render the actual second skin layer on every body part using the standard 64x64 atlas.
+        // Each overlay is parented to its matching limb so it follows animation without sliding.
         h.addChild("head_overlay", ModelPartBuilder.create().uv(32, 0)
                 .cuboid(-4, -8, -4, 8, 8, 8, new Dilation(0.25f)), ModelTransform.NONE);
+        root.getChild("body").addChild("body_overlay", ModelPartBuilder.create().uv(16, 32)
+                .cuboid(-4, -6, -2, 8, 12, 4, new Dilation(0.25f)), ModelTransform.NONE);
+        root.getChild("right_arm").addChild("right_arm_overlay", ModelPartBuilder.create().uv(40, 32)
+                .cuboid(-1.5f, -2, -1.5f, 3, 12, 3, new Dilation(0.25f)), ModelTransform.NONE);
+        root.getChild("left_arm").addChild("left_arm_overlay", ModelPartBuilder.create().uv(48, 48)
+                .cuboid(-1.5f, -2, -1.5f, 3, 12, 3, new Dilation(0.25f)), ModelTransform.NONE);
+        root.getChild("right_leg").addChild("right_leg_overlay", ModelPartBuilder.create().uv(0, 32)
+                .cuboid(-2, 0, -1, 3, 7, 3, new Dilation(0.25f)), ModelTransform.NONE);
+        root.getChild("left_leg").addChild("left_leg_overlay", ModelPartBuilder.create().uv(0, 48)
+                .cuboid(-1, 0, -1, 3, 7, 3, new Dilation(0.25f)), ModelTransform.NONE);
         return TexturedModelData.of(data, 64, 64);
     }
 
