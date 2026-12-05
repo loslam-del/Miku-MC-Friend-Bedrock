@@ -43,10 +43,11 @@ public class MikuEntity extends MobEntity {
 
     @Override protected void initGoals() {
         goalSelector.add(0, new MikuGoals.AvoidThreatGoal(this));
-        goalSelector.add(1, new MikuGoals.StayNearOwnerGoal(this, 1.15, 3.0f, 18.0f));
-        goalSelector.add(2, new MikuGoals.WanderAndObserveGoal(this, 0.85));
-        goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 12.0f, 1.0f));
-        goalSelector.add(4, new LookAroundGoal(this));
+        goalSelector.add(1, new MikuGoals.ReturnHomeAtNightGoal(this));
+        goalSelector.add(2, new MikuGoals.StayNearOwnerGoal(this, 1.15, 3.0f, 18.0f));
+        goalSelector.add(3, new MikuGoals.WanderAndObserveGoal(this, 0.85));
+        goalSelector.add(4, new LookAtEntityGoal(this, PlayerEntity.class, 12.0f, 1.0f));
+        goalSelector.add(5, new LookAroundGoal(this));
     }
 
     @Override public void tick() {
