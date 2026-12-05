@@ -51,6 +51,8 @@ public class MikuEntity extends MobEntity {
         goalSelector.add(5, new LookAroundGoal(this));
     }
 
+    @Override public boolean isCustomNameVisible() { return false; }
+
     @Override public void tick() {
         super.tick();
         if (getWorld().isClient) return;
@@ -119,9 +121,20 @@ public class MikuEntity extends MobEntity {
             return ActionResult.SUCCESS;
         }
 
+        if (isOwner && isFoodGift(held) && getHealth() < getMaxHealth()) {
+            String foodName = held.getName().getString();
+            if (!player.getAbilities().creativeMode) held.decrement(1);
+            heal(held.isOf(Items.GOLDEN_CARROT) || held.isOf(Items.GOLDEN_APPLE) ? 8.0f : 4.0f);
+            memory.remember("last_food", foodName);
+            memory.increment("food_received");
+            rememberInteraction(player, "feeding", "Хозяин угостил её: " + foodName);
+            setMood("happy", 220);
+            player.sendMessage(Text.literal("§dМику: §fСпасибо, мне стало лучше!"), false);
+            return ActionResult.SUCCESS;
+        }
+
         if (isOwner && isGift(held)) {
             String giftName = held.getName().getString();
-            String giftId = held.getItem().toString();
             if (!player.getAbilities().creativeMode) held.decrement(1);
             memory.remember("last_gift", giftName);
             memory.increment("gifts_received");
@@ -158,6 +171,18 @@ public class MikuEntity extends MobEntity {
             return ActionResult.SUCCESS;
         }
         return super.interactMob(player, hand);
+    }
+
+    private static boolean isFoodGift(ItemStack stack) {
+        return stack.isOf(Items.APPLE) || stack.isOf(Items.GOLDEN_APPLE)
+                || stack.isOf(Items.GOLDEN_CARROT) || stack.isOf(Items.CARROT)
+                || stack.isOf(Items.BREAD) || stack.isOf(Items.BAKED_POTATO)
+                || stack.isOf(Items.POTATO) || stack.isOf(Items.MELON_SLICE)
+                || stack.isOf(Items.COOKIE) || stack.isOf(Items.PUMPKIN_PIE)
+                || stack.isOf(Items.COOKED_BEEF) || stack.isOf(Items.COOKED_CHICKEN)
+                || stack.isOf(Items.COOKED_PORKCHOP) || stack.isOf(Items.COOKED_MUTTON)
+                || stack.isOf(Items.COOKED_RABBIT) || stack.isOf(Items.COOKED_COD)
+                || stack.isOf(Items.COOKED_SALMON);
     }
 
     private static boolean isGift(ItemStack stack) {
