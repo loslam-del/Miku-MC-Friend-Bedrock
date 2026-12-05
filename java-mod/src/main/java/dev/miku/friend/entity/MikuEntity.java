@@ -36,7 +36,7 @@ public class MikuEntity extends MobEntity {
     public MikuEntity(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
         setCustomName(Text.literal("Мику"));
-        setCustomNameVisible(true);
+        setCustomNameVisible(false);
     }
 
     @Override protected void initGoals() {
