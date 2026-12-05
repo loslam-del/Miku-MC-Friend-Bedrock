@@ -68,6 +68,42 @@ public final class MikuGoals {
         }
     }
 
+    /** Return to a remembered home point during nighttime. */
+    public static final class ReturnHomeAtNightGoal extends Goal {
+        private final MikuEntity miku;
+        private int repathDelay;
+
+        public ReturnHomeAtNightGoal(MikuEntity miku) {
+            this.miku = miku;
+            setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        }
+
+        @Override public boolean canStart() {
+            BlockPos home = miku.getHomePosition();
+            return home != null && !miku.isStaying() && miku.getWorld().isNight()
+                    && miku.squaredDistanceTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) > 9.0;
+        }
+
+        @Override public boolean shouldContinue() {
+            BlockPos home = miku.getHomePosition();
+            return home != null && !miku.isStaying() && miku.getWorld().isNight()
+                    && miku.squaredDistanceTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) > 4.0;
+        }
+
+        @Override public void start() { repathDelay = 0; }
+        @Override public void stop() { miku.getNavigation().stop(); }
+
+        @Override public void tick() {
+            BlockPos home = miku.getHomePosition();
+            if (home == null) return;
+            miku.getLookControl().lookAt(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+            if (repathDelay-- <= 0 || miku.getNavigation().isIdle()) {
+                repathDelay = 30;
+                miku.getNavigation().startMovingTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0.95);
+            }
+        }
+    }
+
     public static final class StayNearOwnerGoal extends Goal {
         private final MikuEntity miku;
         private final double speed;

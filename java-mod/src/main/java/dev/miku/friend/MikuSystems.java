@@ -45,6 +45,28 @@ public final class MikuSystems {
                     context.getSource().sendFeedback(() -> Text.literal("§dМику: §f" + answer), false);
                     return 1;
                 })))
+                .then(literal("sethome").executes(context -> {
+                    ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                    MikuEntity miku = findOwnedMiku(player);
+                    if (miku == null) return missing(context.getSource());
+                    miku.setHomePosition(player.getBlockPos());
+                    miku.getMemory().remember("home_dimension", player.getWorld().getRegistryKey().getValue().toString());
+                    context.getSource().sendFeedback(() -> Text.literal("Дом Мику запомнен в этой точке."), false);
+                    return 1;
+                }))
+                .then(literal("home").executes(context -> {
+                    ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                    MikuEntity miku = findOwnedMiku(player);
+                    if (miku == null) return missing(context.getSource());
+                    if (miku.getHomePosition() == null) {
+                        context.getSource().sendFeedback(() -> Text.literal("Сначала задай дом командой /miku sethome."), false);
+                        return 0;
+                    }
+                    var home = miku.getHomePosition();
+                    miku.getNavigation().startMovingTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.0);
+                    context.getSource().sendFeedback(() -> Text.literal("Мику направляется домой."), false);
+                    return 1;
+                }))
                 .then(literal("stay").executes(context -> {
                     ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
                     MikuEntity miku = findOwnedMiku(player);
@@ -97,7 +119,8 @@ public final class MikuSystems {
                             + " | Связь: " + miku.getMemory().bondStage() + " " + miku.getMemory().bond() + "/100"
                             + " | Поведение: " + miku.getTaskPlanner().current()
                             + " | Ситуация: " + miku.getPerception().situation()
-                            + " | " + (miku.isStaying() ? "Ждёт" : "Следует");
+                            + " | " + (miku.isStaying() ? "Ждёт" : "Следует")
+                            + " | Дом: " + (miku.getHomePosition() == null ? "не задан" : miku.getHomePosition().toShortString());
                     context.getSource().sendFeedback(() -> Text.literal("§dМику: §f" + status), false);
                     return 1;
                 }))

@@ -17,6 +17,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import java.util.UUID;
@@ -32,6 +33,7 @@ public class MikuEntity extends MobEntity {
     private boolean staying;
     private long lastThreatDiaryTick = -1000L;
     private boolean wasRaining;
+    private BlockPos homePosition;
 
     public MikuEntity(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
@@ -174,6 +176,8 @@ public class MikuEntity extends MobEntity {
     public MikuTaskPlanner getTaskPlanner() { return taskPlanner; }
     public String getMood() { return mood; }
     public boolean isStaying() { return staying; }
+    public BlockPos getHomePosition() { return homePosition; }
+    public void setHomePosition(BlockPos position) { homePosition = position == null ? null : position.toImmutable(); }
     public void setStaying(boolean value) {
         staying = value;
         if (value) getNavigation().stop();
@@ -187,6 +191,7 @@ public class MikuEntity extends MobEntity {
         nbt.putString("MikuMood", mood);
         nbt.putBoolean("MikuStaying", staying);
         nbt.putBoolean("MikuWasRaining", wasRaining);
+        if (homePosition != null) nbt.putLong("MikuHomePos", homePosition.asLong());
         nbt.putLong("MikuLastThreatDiaryTick", lastThreatDiaryTick);
         memory.writeNbt(nbt);
         diary.writeNbt(nbt);
@@ -199,6 +204,7 @@ public class MikuEntity extends MobEntity {
         if (mood.isBlank()) mood = "curious";
         staying = nbt.getBoolean("MikuStaying");
         wasRaining = nbt.getBoolean("MikuWasRaining");
+        homePosition = nbt.contains("MikuHomePos") ? BlockPos.fromLong(nbt.getLong("MikuHomePos")) : null;
         lastThreatDiaryTick = nbt.contains("MikuLastThreatDiaryTick")
                 ? nbt.getLong("MikuLastThreatDiaryTick") : -1000L;
         memory.readNbt(nbt);
