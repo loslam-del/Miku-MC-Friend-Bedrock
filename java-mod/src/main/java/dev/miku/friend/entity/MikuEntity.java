@@ -34,6 +34,7 @@ public class MikuEntity extends MobEntity {
     private long lastThreatDiaryTick = -1000L;
     private boolean wasRaining;
     private BlockPos homePosition;
+    private String homeDimension = "";
 
     public MikuEntity(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
@@ -178,7 +179,15 @@ public class MikuEntity extends MobEntity {
     public String getMood() { return mood; }
     public boolean isStaying() { return staying; }
     public BlockPos getHomePosition() { return homePosition; }
-    public void setHomePosition(BlockPos position) { homePosition = position == null ? null : position.toImmutable(); }
+    public String getHomeDimension() { return homeDimension; }
+    public boolean isHomeInCurrentDimension() {
+        return !homeDimension.isBlank()
+                && homeDimension.equals(getWorld().getRegistryKey().getValue().toString());
+    }
+    public void setHomePosition(BlockPos position, String dimension) {
+        homePosition = position == null ? null : position.toImmutable();
+        homeDimension = position == null || dimension == null ? "" : dimension;
+    }
     public void setStaying(boolean value) {
         staying = value;
         if (value) getNavigation().stop();
@@ -193,6 +202,7 @@ public class MikuEntity extends MobEntity {
         nbt.putBoolean("MikuStaying", staying);
         nbt.putBoolean("MikuWasRaining", wasRaining);
         if (homePosition != null) nbt.putLong("MikuHomePos", homePosition.asLong());
+        nbt.putString("MikuHomeDimension", homeDimension);
         nbt.putLong("MikuLastThreatDiaryTick", lastThreatDiaryTick);
         memory.writeNbt(nbt);
         diary.writeNbt(nbt);
@@ -206,6 +216,7 @@ public class MikuEntity extends MobEntity {
         staying = nbt.getBoolean("MikuStaying");
         wasRaining = nbt.getBoolean("MikuWasRaining");
         homePosition = nbt.contains("MikuHomePos") ? BlockPos.fromLong(nbt.getLong("MikuHomePos")) : null;
+        homeDimension = nbt.getString("MikuHomeDimension");
         lastThreatDiaryTick = nbt.contains("MikuLastThreatDiaryTick")
                 ? nbt.getLong("MikuLastThreatDiaryTick") : -1000L;
         memory.readNbt(nbt);

@@ -25,6 +25,8 @@ public final class MikuTaskPlanner {
             return;
         }
 
+        if (miku.isStaying()) { current = Task.IDLE; return; }
+
         if (miku.getCompanionOwner() != null) {
             PlayerEntity owner = world.getPlayerByUuid(miku.getCompanionOwner());
             if (owner != null && owner.isAlive()) {

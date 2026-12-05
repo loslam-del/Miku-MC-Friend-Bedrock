@@ -49,7 +49,7 @@ public final class MikuSystems {
                     ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
                     MikuEntity miku = findOwnedMiku(player);
                     if (miku == null) return missing(context.getSource());
-                    miku.setHomePosition(player.getBlockPos());
+                    miku.setHomePosition(player.getBlockPos(), player.getWorld().getRegistryKey().getValue().toString());
                     miku.getMemory().remember("home_dimension", player.getWorld().getRegistryKey().getValue().toString());
                     context.getSource().sendFeedback(() -> Text.literal("Дом Мику запомнен в этой точке."), false);
                     return 1;
@@ -63,6 +63,10 @@ public final class MikuSystems {
                         return 0;
                     }
                     var home = miku.getHomePosition();
+                    if (!miku.isHomeInCurrentDimension()) {
+                        context.getSource().sendFeedback(() -> Text.literal("Дом находится в другом измерении. Перемести Мику туда и снова задай точку через /miku sethome."), false);
+                        return 0;
+                    }
                     miku.getNavigation().startMovingTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.0);
                     context.getSource().sendFeedback(() -> Text.literal("Мику направляется домой."), false);
                     return 1;
@@ -120,7 +124,7 @@ public final class MikuSystems {
                             + " | Поведение: " + miku.getTaskPlanner().current()
                             + " | Ситуация: " + miku.getPerception().situation()
                             + " | " + (miku.isStaying() ? "Ждёт" : "Следует")
-                            + " | Дом: " + (miku.getHomePosition() == null ? "не задан" : miku.getHomePosition().toShortString());
+                            + " | Дом: " + (miku.getHomePosition() == null ? "не задан" : miku.getHomePosition().toShortString() + " (" + miku.getHomeDimension() + ")");
                     context.getSource().sendFeedback(() -> Text.literal("§dМику: §f" + status), false);
                     return 1;
                 }))

@@ -81,7 +81,7 @@ public final class MikuGoals {
 
         @Override public boolean canStart() {
             BlockPos home = miku.getHomePosition();
-            return home != null && !miku.isStaying() && miku.getWorld().isNight()
+            return home != null && miku.isHomeInCurrentDimension() && !miku.isStaying() && miku.getWorld().isNight()
                     && miku.squaredDistanceTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) > 9.0;
         }
 
